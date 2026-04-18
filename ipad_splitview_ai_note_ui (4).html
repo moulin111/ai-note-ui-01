@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AIノート画面 UIモック</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-alt: #eef2f8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d6dce8;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --danger: #dc2626;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --font-size: 16px;
+      --control-height: 40px;
+      --gap: 10px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-alt: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.18);
+      --danger: #f87171;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: var(--font-size);
+      overflow: hidden;
+    }
+
+    body {
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      box-sizing: border-box;
+      gap: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      flex: 0 0 auto;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-right: 8px;
+      margin-right: 4px;
+      border-right: 1px solid var(--border);
+    }
+
+    .toolbar-group:last-child {
+      border-right: none;
+      padding-right: 0;
+      margin-right: 0;
+    }
+
+    button,
+    .toggle-chip,
+    .mode-btn,
+    .file-btn,
+    select {
+      height: var(--control-height);
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    button:hover,
+    .toggle-chip:hover,
+    .mode-btn:hover,
+    .file-btn:hover,
+    select:hover {
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      font-weight: 700;
+    }
+
+    button.danger {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .mode-btn.active,
+    .toggle-chip.active,
+    #layoutBtn.active,
+    #speakerBtn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .toggle-chip.off {
+      opacity: 0.72;
+    }
+
+    .inline-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .mini-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      display: inline-block;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: white;
+      transition: 0.2s ease;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .font-wrap,
+    .assign-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .font-value {
+      min-width: 42px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .assignments {
+      display: none;
+      width: 100%;
+      gap: 8px;
+      margin-top: 4px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .assignments.show {
+      display: flex;
+    }
+
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      gap: var(--gap);
+    }
+
+    .workspace.single {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+    }
+
+    .workspace.rows-2 {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, var(--row1, 1fr)) 8px minmax(0, var(--row2, 1fr));
+    }
+
+    .workspace.rows-3 {
+      grid-template-columns: 1fr;
+      grid-template-rows:
+        minmax(0, var(--row1, 1fr)) 8px
+        minmax(0, var(--row2, 1fr)) 8px
+        minmax(0, var(--row3, 1fr));
+    }
+
+    .workspace.translation {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: minmax(0, var(--row1, 1fr)) 8px minmax(0, var(--row2, 1fr));
+      grid-template-areas:
+        "en ja"
+        "divider divider"
+        "summary keypoints";
+    }
+
+    .row-wrap {
+      min-height: 0;
+      display: grid;
+      gap: var(--gap);
+    }
+
+    .divider {
+      background: transparent;
+      position: relative;
+      cursor: row-resize;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .divider::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+    }
+
+    .panel {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      flex: 0 0 auto;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-alt);
+    }
+
+    .panel-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      padding: 12px 14px 18px;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .toolbar-group {
+        border-right: none;
+        padding-right: 0;
+        margin-right: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 8px;
+        gap: 8px;
+      }
+
+      button,
+      .toggle-chip,
+      .mode-btn,
+      .file-btn,
+      select {
+        font-size: 0.86rem;
+        padding: 0 10px;
+      }
+
+      .workspace.translation {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        grid-template-areas:
+          "en"
+          "ja"
+          "summary"
+          "keypoints";
+      }
+
+      .workspace.translation .divider {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button id="startBtn" class="primary">開始</button>
+        <button id="stopBtn" class="danger">停止</button>
+        <button id="loadBtn" class="file-btn">読込</button>
+        <input id="fileInput" class="hidden-file" type="file" accept="audio/*" />
+      </div>
+
+      <div class="toolbar-group" id="modeButtons">
+        <span class="inline-label">モード</span>
+        <button class="mode-btn" data-mode="understand">理解</button>
+        <button class="mode-btn" data-mode="detail">詳細</button>
+        <button class="mode-btn" data-mode="translate">翻訳</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="layoutBtn">段:2</button>
+        <button id="speakerBtn">分離</button>
+      </div>
+
+      <div class="toolbar-group" id="toggleButtons">
+        <span class="inline-label">表示</span>
+      </div>
+
+      <div class="toolbar-group">
+        <span class="inline-label">ダーク</span>
+        <label class="switch">
+          <input id="themeToggle" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toolbar-group">
+        <div class="font-wrap">
+          <span class="inline-label">文字</span>
+          <button id="fontDownBtn">小</button>
+          <button id="fontUpBtn">大</button>
+          <span id="fontValue" class="font-value">16</span>
+        </div>
+      </div>
+
+      <div id="assignments" class="assignments">
+        <span class="inline-label">3段配置</span>
+        <div class="assign-wrap">
+          <span class="mini-label">1段目</span>
+          <select id="rowAssign1"></select>
+        </div>
+        <div class="assign-wrap">
+          <span class="mini-label">2段目</span>
+          <select id="rowAssign2"></select>
+        </div>
+        <div class="assign-wrap">
+          <span class="mini-label">3段目</span>
+          <select id="rowAssign3"></select>
+        </div>
+      </div>
+    </div>
+
+    <div id="workspace" class="workspace"></div>
+
+    <div class="statusbar">
+      <div>
+        <span class="badge" id="modeStatus">理解モード</span>
+        <span class="badge" id="visibleStatus">表示中: 要約, 重要</span>
+      </div>
+      <div id="appStatus">待機中</div>
+    </div>
+  </div>
+
+  <script>
+    const panelDefs = {
+      transcript: { label: '文字', title: '文字' },
+      english: { label: '英語', title: '英語（翻訳元）' },
+      japanese: { label: '日本語', title: '日本語（翻訳）' },
+      summary: { label: '要約', title: '要約' },
+      keypoints: { label: '重要', title: '重要' }
+    };
+
+    const panelOptions = [
+      { value: 'auto', label: '自動' },
+      ...Object.entries(panelDefs).map(([key, def]) => ({ value: key, label: def.label }))
+    ];
+
+    const modePresets = {
+      understand: ['summary', 'keypoints'],
+      detail: ['transcript', 'summary', 'keypoints'],
+      translate: ['english', 'japanese', 'summary', 'keypoints']
+    };
+
+    const modeNames = {
+      understand: '理解モード',
+      detail: '詳細モード',
+      translate: '翻訳モード'
+    };
+
+    const dummyDataSeparated = {
+      transcript: `話者A: 今日はAIを活用した学習支援についてお話しします。
+
+話者B: 現場では、要点をその場でつかめる仕組みがあると助かります。
+
+話者A: 重要なのは、情報を全部読むことではなく、必要な層だけ素早く確認できることです。`,
+      english: `Speaker A: Today, we will discuss how AI can support learning during seminars.
+
+Speaker B: In practice, it helps a lot if we can grasp the key points on the spot.
+
+Speaker A: The real value is not reading everything, but quickly checking only the layer you need.`,
+      japanese: `話者A: 今日は、セミナー中の学習をAIがどう支援できるかを扱います。
+
+話者B: 現場では、その場で要点を把握できると非常に助かります。
+
+話者A: 大切なのは、すべてを読むことではなく、必要な情報層だけを素早く確認できることです。`,
+      summary: `セミナー中の情報取得では、全文を追うよりも、必要な情報の層を切り替えて見ることが重要である。AIノート画面では、要約や重要を中心に、必要時のみ詳細や翻訳を表示できる設計が有効である。`,
+      keypoints: `・基本は「要約」と「重要」を中心に表示する
+・必要時のみ文字を開く
+・英語セミナーでは翻訳パネルを追加する
+・表示切替はモード＋個別トグルの両方に対応する
+・iPad半画面では縦長レイアウトを優先する`
+    };
+
+    const dummyDataMerged = {
+      transcript: `今日はAIを活用した学習支援についてお話しします。
+
+現場では、要点をその場でつかめる仕組みがあると助かります。
+
+重要なのは、情報を全部読むことではなく、必要な層だけ素早く確認できることです。`,
+      english: `Today, we will discuss how AI can support learning during seminars.
+
+In practice, it helps a lot if we can grasp the key points on the spot.
+
+The real value is not reading everything, but quickly checking only the layer you need.`,
+      japanese: `今日は、セミナー中の学習をAIがどう支援できるかを扱います。
+
+現場では、その場で要点を把握できると非常に助かります。
+
+大切なのは、すべてを読むことではなく、必要な情報層だけを素早く確認できることです。`,
+      summary: dummyDataSeparated.summary,
+      keypoints: dummyDataSeparated.keypoints
+    };
+
+    const state = {
+      mode: 'understand',
+      visiblePanels: new Set(modePresets.understand),
+      isDark: false,
+      fontSize: 16,
+      isRunning: false,
+      speakerSeparated: false,
+      layoutRows: 2,
+      rowFractions: [1, 1, 1],
+      rowAssignments: ['auto', 'auto', 'auto']
+    };
+
+    const workspace = document.getElementById('workspace');
+    const toggleButtons = document.getElementById('toggleButtons');
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    const modeStatus = document.getElementById('modeStatus');
+    const visibleStatus = document.getElementById('visibleStatus');
+    const appStatus = document.getElementById('appStatus');
+    const fontValue = document.getElementById('fontValue');
+    const themeToggle = document.getElementById('themeToggle');
+    const fileInput = document.getElementById('fileInput');
+    const loadBtn = document.getElementById('loadBtn');
+    const layoutBtn = document.getElementById('layoutBtn');
+    const speakerBtn = document.getElementById('speakerBtn');
+    const fontDownBtn = document.getElementById('fontDownBtn');
+    const fontUpBtn = document.getElementById('fontUpBtn');
+    const assignmentsBox = document.getElementById('assignments');
+    const rowAssignEls = [
+      document.getElementById('rowAssign1'),
+      document.getElementById('rowAssign2'),
+      document.getElementById('rowAssign3')
+    ];
+
+    function getDummyData() {
+      return state.speakerSeparated ? dummyDataSeparated : dummyDataMerged;
+    }
+
+    function createToggleButtons() {
+      Object.entries(panelDefs).forEach(([key, def]) => {
+        const btn = document.createElement('button');
+        btn.className = 'toggle-chip';
+        btn.dataset.panel = key;
+        btn.textContent = def.label;
+        btn.addEventListener('click', () => {
+          if (state.visiblePanels.has(key)) {
+            state.visiblePanels.delete(key);
+          } else {
+            state.visiblePanels.add(key);
+          }
+          render();
+        });
+        toggleButtons.appendChild(btn);
+      });
+    }
+
+    function initAssignmentSelectors() {
+      rowAssignEls.forEach((select, index) => {
+        select.innerHTML = panelOptions.map(opt => `<option value="${opt.value}">${opt.label}</option>`).join('');
+        select.value = state.rowAssignments[index];
+        select.addEventListener('change', () => {
+          state.rowAssignments[index] = select.value;
+          render();
+        });
+      });
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.visiblePanels = new Set(modePresets[mode]);
+      if (mode === 'translate') {
+        state.visiblePanels.delete('transcript');
+      }
+      render();
+    }
+
+    function getVisiblePanels() {
+      return Object.keys(panelDefs).filter(key => state.visiblePanels.has(key));
+    }
+
+    function panelHTML(key, areaName = '') {
+      const def = panelDefs[key];
+      const areaStyle = areaName ? `style="grid-area:${areaName};"` : '';
+      const content = getDummyData()[key];
+      return `
+        <section class="panel" ${areaStyle}>
+          <div class="panel-header">${def.title}</div>
+          <div class="panel-body">${content}</div>
+        </section>
+      `;
+    }
+
+    function getAssignedRows(visible, rows) {
+      const remaining = [...visible];
+      const rowData = Array.from({ length: rows }, () => []);
+
+      for (let i = 0; i < rows; i++) {
+        const assigned = state.rowAssignments[i];
+        if (assigned !== 'auto' && remaining.includes(assigned)) {
+          rowData[i].push(assigned);
+          remaining.splice(remaining.indexOf(assigned), 1);
+        }
+      }
+
+      remaining.forEach((panel, index) => {
+        rowData[index % rows].push(panel);
+      });
+
+      return rowData;
+    }
+
+    function normalizeFractions() {
+      state.rowFractions = state.rowFractions.map(v => Math.max(0.45, v));
+    }
+
+    function applyRowFractions() {
+      normalizeFractions();
+      workspace.style.setProperty('--row1', `${state.rowFractions[0]}fr`);
+      workspace.style.setProperty('--row2', `${state.rowFractions[1]}fr`);
+      workspace.style.setProperty('--row3', `${state.rowFractions[2]}fr`);
+    }
+
+    function rebalanceAfterDrag(index, delta) {
+      const min = 0.45;
+      const rows = state.layoutRows;
+      if (rows === 2) {
+        let a = state.rowFractions[0] + delta;
+        let b = state.rowFractions[1] - delta;
+        if (a < min || b < min) return;
+        state.rowFractions[0] = a;
+        state.rowFractions[1] = b;
+        return;
+      }
+
+      if (rows === 3) {
+        if (index === 0) {
+          let a = state.rowFractions[0] + delta;
+          let b = state.rowFractions[1] - delta;
+          if (a < min || b < min) return;
+          state.rowFractions[0] = a;
+          state.rowFractions[1] = b;
+        }
+        if (index === 1) {
+          let b = state.rowFractions[1] + delta;
+          let c = state.rowFractions[2] - delta;
+          if (b < min || c < min) return;
+          state.rowFractions[1] = b;
+          state.rowFractions[2] = c;
+        }
+      }
+    }
+
+    function attachDividerBehavior(divider, index) {
+      if (!divider) return;
+      let dragging = false;
+      let lastY = 0;
+
+      const onPointerMove = (e) => {
+        if (!dragging) return;
+        const rect = workspace.getBoundingClientRect();
+        const dy = e.clientY - lastY;
+        lastY = e.clientY;
+        const unit = rect.height / 4.5;
+        const delta = dy / unit;
+        rebalanceAfterDrag(index, delta);
+        applyRowFractions();
+      };
+
+      const stopDragging = () => {
+        dragging = false;
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', stopDragging);
+      };
+
+      divider.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastY = e.clientY;
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', stopDragging);
+      });
+    }
+
+    function renderWorkspace() {
+      const visible = getVisiblePanels();
+      applyRowFractions();
+
+      if (visible.length === 0) {
+        workspace.className = 'workspace single';
+        workspace.innerHTML = `
+          <section class="panel">
+            <div class="panel-header">表示なし</div>
+            <div class="panel-body muted">現在、すべてのパネルが非表示である。上部の表示トグルから必要なパネルをONにする。</div>
+          </section>
+        `;
+        return;
+      }
+
+      const translationPreset =
+        state.mode === 'translate' &&
+        state.layoutRows === 2 &&
+        ['english', 'japanese', 'summary', 'keypoints'].every(k => state.visiblePanels.has(k)) &&
+        visible.length === 4;
+
+      if (visible.length === 1) {
+        workspace.className = 'workspace single';
+        workspace.innerHTML = panelHTML(visible[0]);
+        return;
+      }
+
+      if (translationPreset) {
+        workspace.className = 'workspace translation';
+        workspace.innerHTML = `
+          ${panelHTML('english', 'en')}
+          ${panelHTML('japanese', 'ja')}
+          <div class="divider" style="grid-area: divider;"></div>
+          ${panelHTML('summary', 'summary')}
+          ${panelHTML('keypoints', 'keypoints')}
+        `;
+        attachDividerBehavior(workspace.querySelector('.divider'), 0);
+        return;
+      }
+
+      const rows = Math.min(state.layoutRows, Math.max(1, visible.length));
+      const rowData = getAssignedRows(visible, rows);
+
+      if (rows === 2) {
+        workspace.className = 'workspace rows-2';
+        const row1Cols = Math.max(1, rowData[0].length);
+        const row2Cols = Math.max(1, rowData[1].length);
+        workspace.innerHTML = `
+          <div class="row-wrap" style="grid-template-columns: repeat(${row1Cols}, 1fr);">${rowData[0].map(k => panelHTML(k)).join('')}</div>
+          <div class="divider"></div>
+          <div class="row-wrap" style="grid-template-columns: repeat(${row2Cols}, 1fr);">${rowData[1].map(k => panelHTML(k)).join('')}</div>
+        `;
+        attachDividerBehavior(workspace.querySelector('.divider'), 0);
+        return;
+      }
+
+      if (rows === 3) {
+        workspace.className = 'workspace rows-3';
+        const row1Cols = Math.max(1, rowData[0].length);
+        const row2Cols = Math.max(1, rowData[1].length);
+        const row3Cols = Math.max(1, rowData[2].length);
+        workspace.innerHTML = `
+          <div class="row-wrap" style="grid-template-columns: repeat(${row1Cols}, 1fr);">${rowData[0].map(k => panelHTML(k)).join('')}</div>
+          <div class="divider" data-index="0"></div>
+          <div class="row-wrap" style="grid-template-columns: repeat(${row2Cols}, 1fr);">${rowData[1].map(k => panelHTML(k)).join('')}</div>
+          <div class="divider" data-index="1"></div>
+          <div class="row-wrap" style="grid-template-columns: repeat(${row3Cols}, 1fr);">${rowData[2].map(k => panelHTML(k)).join('')}</div>
+        `;
+        workspace.querySelectorAll('.divider').forEach((divider, i) => attachDividerBehavior(divider, i));
+        return;
+      }
+
+      workspace.className = 'workspace single';
+      workspace.innerHTML = panelHTML(visible[0]);
+    }
+
+    function renderStatus() {
+      const visible = getVisiblePanels();
+      modeStatus.textContent = modeNames[state.mode];
+      visibleStatus.textContent = visible.length ? `表示中: ${visible.map(k => panelDefs[k].label).join(', ')}` : '表示中: なし';
+    }
+
+    function renderButtons() {
+      document.querySelectorAll('.toggle-chip').forEach(btn => {
+        const key = btn.dataset.panel;
+        const active = state.visiblePanels.has(key);
+        btn.classList.toggle('active', active);
+        btn.classList.toggle('off', !active);
+      });
+
+      modeButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === state.mode);
+      });
+
+      layoutBtn.textContent = `段:${state.layoutRows}`;
+      speakerBtn.classList.toggle('active', state.speakerSeparated);
+      speakerBtn.textContent = state.speakerSeparated ? '分離ON' : '分離';
+      fontValue.textContent = String(state.fontSize);
+    }
+
+    function renderThemeAndFont() {
+      document.body.classList.toggle('dark', state.isDark);
+      document.documentElement.style.setProperty('--font-size', `${state.fontSize}px`);
+      themeToggle.checked = state.isDark;
+    }
+
+    function renderAssignments() {
+      const show = state.layoutRows === 3;
+      assignmentsBox.classList.toggle('show', show);
+      rowAssignEls.forEach((el, i) => {
+        el.value = state.rowAssignments[i];
+      });
+    }
+
+    function saveState(){
+  localStorage.setItem('aiNoteState', JSON.stringify(state));
+}
+
+function loadState(){
+  const saved = localStorage.getItem('aiNoteState');
+  if(!saved) return;
+  try{
+    const parsed = JSON.parse(saved);
+    Object.assign(state, parsed);
+  }catch(e){}
+}
+
+function render() {
+  saveState();
+      renderButtons();
+      renderWorkspace();
+      renderStatus();
+      renderThemeAndFont();
+      renderAssignments();
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      state.isRunning = true;
+      appStatus.textContent = 'ダミー録音中';
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      state.isRunning = false;
+      appStatus.textContent = '停止中';
+    });
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    themeToggle.addEventListener('change', (e) => {
+      state.isDark = e.target.checked;
+      renderThemeAndFont();
+    });
+
+    fontDownBtn.addEventListener('click', () => {
+      state.fontSize = Math.max(12, state.fontSize - 1);
+      render();
+    });
+
+    fontUpBtn.addEventListener('click', () => {
+      state.fontSize = Math.min(28, state.fontSize + 1);
+      render();
+    });
+
+    loadBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      appStatus.textContent = `ダミー読込: ${file.name}`;
+    });
+
+    layoutBtn.addEventListener('click', () => {
+      state.layoutRows = state.layoutRows === 1 ? 2 : state.layoutRows === 2 ? 3 : 1;
+      state.rowFractions = [1, 1, 1];
+      render();
+    });
+
+    speakerBtn.addEventListener('click', () => {
+      state.speakerSeparated = !state.speakerSeparated;
+      render();
+    });
+
+    loadState();
+createToggleButtons();
+    initAssignmentSelectors();
+    render();
+  </script>
+</body>
+</html>

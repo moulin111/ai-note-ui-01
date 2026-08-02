@@ -1,0 +1,14 @@
+@echo off
+set HTTP_PROXY=
+set HTTPS_PROXY=
+set ALL_PROXY=
+set GIT_HTTP_PROXY=
+set GIT_HTTPS_PROXY=
+set HOST=127.0.0.1
+set PORT=5001
+set TRANSCRIBE_PROVIDER=openai
+set SUMMARY_PROVIDER=openai
+set OPENAI_TRANSCRIBE_MODEL=gpt-4o-transcribe
+set OPENAI_SUMMARY_MODEL=gpt-4.1-mini
+set ALLOW_GEMINI_FALLBACK=0
+python seminotes.py

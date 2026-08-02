@@ -1,0 +1,30 @@
+{
+  "name": "Semi-notes",
+  "short_name": "Semi-notes",
+  "description": "Realtime seminar transcription, translation, and notes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#030712",
+  "theme_color": "#030712",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/seminotes_favicon_64.png?v=20260512-2",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/seminotes_apple_180.png?v=20260512-2",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/seminotes_icon_01.png?v=20260512-2",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

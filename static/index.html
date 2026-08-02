@@ -1,0 +1,4065 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#030712" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Semi-notes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Semi-notes</title>
+  <link rel="manifest" href="manifest.json?v=20260522-1" />
+  <link rel="icon" href="favicon.ico?v=20260512-2" sizes="any" />
+  <link rel="shortcut icon" href="favicon.ico?v=20260512-2" />
+  <link rel="icon" type="image/png" sizes="64x64" href="seminotes_favicon_64.png?v=20260512-2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="seminotes_apple_180.png?v=20260512-2" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-alt: #eef2f8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d6dce8;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --danger: #dc2626;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --font-size: 14px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --control-height: 36px;
+      --gap: 10px;
+    }
+
+    body.dark {
+      --bg: #030712;
+      --panel: #09090b;
+      --panel-alt: #18181b;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #27272a;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.18);
+      --danger: #f87171;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    html:has(body.dark) {
+      background: #030712;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-family);
+      font-size: var(--font-size);
+      overflow: hidden;
+    }
+
+    body {
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      box-sizing: border-box;
+      gap: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      flex: 0 0 auto;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-right: 8px;
+      margin-right: 4px;
+      border-right: 1px solid var(--border);
+    }
+
+    .toolbar-group:last-child {
+      border-right: none;
+      padding-right: 0;
+      margin-right: 0;
+    }
+
+    .toolbar-group.collapsed {
+      display: none;
+    }
+
+    .toolbar-row.collapsed {
+      display: none;
+    }
+
+    .app-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .app-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    button {
+      height: var(--control-height);
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.18s ease;
+      box-sizing: border-box;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      font-weight: 700;
+    }
+
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    button.compact {
+      min-width: 36px;
+      padding: 0 8px;
+    }
+
+    select,
+    input.context-input {
+      height: var(--control-height);
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0 8px;
+      font-size: 0.86rem;
+      box-sizing: border-box;
+      max-width: 210px;
+    }
+
+    input.context-input {
+      width: min(324px, 40.5vw);
+      max-width: 378px;
+    }
+
+    .inline-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      display: inline-block;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: white;
+      transition: 0.2s ease;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .font-value {
+      min-width: 22px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .font-controls {
+      gap: 4px;
+    }
+
+    .mode-label {
+      min-width: 78px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      gap: 0;
+    }
+
+    .workspace.mode-1 {
+      grid-template-rows: 1fr;
+    }
+
+    .workspace.mode-2 {
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .workspace.mode-3 {
+      grid-template-rows: 1.2fr 0.8fr 1fr;
+    }
+
+    .panel {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .splitter {
+      height: var(--gap);
+      cursor: row-resize;
+      position: relative;
+    }
+
+    .splitter::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .splitter:hover::before,
+    .splitter.dragging::before {
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .panel-header {
+      flex: 0 0 auto;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-alt);
+    }
+
+    .panel-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      padding: 12px 14px 18px;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    .cost-panel {
+      display: none;
+      flex: 0 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: auto;
+      max-height: 34vh;
+    }
+
+    .cost-panel.open {
+      display: block;
+    }
+
+    #dictionaryPanel {
+      max-height: 52vh;
+    }
+
+    .cost-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-alt);
+      font-weight: 700;
+    }
+
+    .cost-panel-body {
+      padding: 10px 12px 12px;
+    }
+
+    .cost-note {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .cost-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 760px;
+    }
+
+    .cost-table th,
+    .cost-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    .cost-table th {
+      color: var(--muted);
+      background: var(--panel-alt);
+      font-weight: 700;
+    }
+
+    .cost-table .selected-row {
+      background: var(--accent-soft);
+    }
+
+    .api-key-grid {
+      display: grid;
+      grid-template-columns: 90px minmax(220px, 1fr);
+      gap: 8px 10px;
+      align-items: center;
+      max-width: 760px;
+    }
+
+    .api-key-grid input,
+    .api-key-grid textarea {
+      height: var(--control-height);
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 0.86rem;
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    .api-key-grid textarea {
+      height: auto;
+      min-height: 80px;
+      padding: 8px 10px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .api-key-grid select {
+      height: var(--control-height);
+      border: 1px solid var(--accent);
+      background: var(--panel-alt);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    .reference-profile-status {
+      grid-column: 2;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      margin-top: -4px;
+    }
+
+    .switch-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+
+    .switch-row input {
+      width: auto;
+      height: auto;
+    }
+
+    .api-key-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dictionary-table input,
+    .dictionary-table textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font: inherit;
+      padding: 7px 8px;
+      box-sizing: border-box;
+    }
+
+    .dictionary-table textarea {
+      min-height: 36px;
+      resize: vertical;
+      overflow: hidden;
+    }
+
+    .dictionary-table td {
+      white-space: normal;
+      min-width: 140px;
+    }
+
+  </style>
+</head>
+<body class="dark">
+  <div class="app">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <img class="app-logo" src="seminotes_favicon_64.png?v=20260512-2" alt="" />
+          <span class="app-title">Semi-notes</span>
+          <span id="operationModeLabel" class="mode-label">B Realtime</span>
+        </div>
+        <div class="toolbar-group">
+          <button id="startBtn" class="primary">開始</button>
+          <button id="modeUnderstandBtn" hidden>理解</button>
+          <button id="modeDetailBtn" hidden>詳細</button>
+          <button id="layoutBtn">表示:3</button>
+          <button id="modeTranscriptBtn">文字</button>
+          <button id="modeSummaryBtn">要約</button>
+          <button id="modeKeyBtn">重要</button>
+          <button id="resummarizeBtn">再要約</button>
+          <button id="rekeypointsBtn">再重要</button>
+          <button id="translateBtn">翻訳</button>
+          <button id="toggleOriginalBtn">原文</button>
+          <button id="settingsBtn">設定</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row advanced-settings">
+        <div class="toolbar-group">
+          <span class="inline-label">状況</span>
+          <input id="contextInput" class="context-input" type="text" placeholder="例: 認知行動療法のリラクゼーション回" />
+          <button id="contextClearBtn">消</button>
+          <button id="clearBtn" class="danger">クリア</button>
+          <button id="restoreBtn">復元</button>
+          <button id="copyBtn">コピー</button>
+          <button id="saveBtn">保存</button>
+          <button id="archiveBtn">履歴</button>
+          <button id="loadBtn">読込</button>
+          <button id="dictionaryBtn">辞書</button>
+          <button id="referenceContextBtn">参照</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row advanced-settings">
+        <div class="toolbar-group">
+          <span class="inline-label">音声API</span>
+          <select id="sttProviderSelect">
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Gemini</option>
+          </select>
+          <select id="sttModelSelect"></select>
+          <span class="inline-label">要約API</span>
+          <select id="summaryProviderSelect">
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Gemini</option>
+            <option value="claude">Claude</option>
+          </select>
+          <select id="summaryModelSelect"></select>
+          <button id="costBtn">料金</button>
+          <button id="apiKeysBtn">APIキー</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row advanced-settings">
+        <div class="toolbar-group">
+          <button id="postprocessModeBtn" class="active">A 後処理</button>
+          <button id="liveChunkModeBtn">B Realtime</button>
+          <button id="chunkBtn" style="display:none">確定:10秒</button>
+          <button id="speakerBtn">話者</button>
+        </div>
+        <div class="toolbar-group">
+          <span class="inline-label">色</span>
+          <label class="switch">
+            <input id="themeToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+          <select id="fontFamilySelect" title="フォント">
+            <option value="system">標準</option>
+            <option value="yu-gothic">游ゴ</option>
+            <option value="meiryo">メイリオ</option>
+            <option value="noto-sans">Notoゴ</option>
+            <option value="hiragino-sans">ヒラギノ角</option>
+            <option value="ms-gothic">MSゴ</option>
+            <option value="yu-mincho">游明</option>
+            <option value="hiragino-mincho">ヒラギノ明</option>
+            <option value="ms-mincho">MS明</option>
+            <option value="mono">等幅</option>
+          </select>
+          <button id="fontDownBtn" class="compact">小</button>
+          <button id="fontUpBtn" class="compact">大</button>
+          <span id="fontValue" class="font-value">14</span>
+        </div>
+      </div>
+
+      <input id="fileInput" class="hidden-file" type="file" accept="audio/*,.txt,.md,text/plain,text/markdown" />
+    </div>
+
+    <div class="cost-panel" id="costPanel">
+      <div class="cost-panel-header">
+        <span>API料金目安</span>
+        <span>
+          <button id="costRefreshBtn">料金更新</button>
+          <button id="costCloseBtn">閉じる</button>
+        </span>
+      </div>
+      <div class="cost-panel-body">
+        <p class="cost-note" id="costNote">単位はUSDです。テキストは100万トークンあたり、文字起こしは分あたりまたは1時間あたりの目安です。翻訳・要約は文字起こし後の文章量で変わります。</p>
+        <table class="cost-table">
+          <thead>
+            <tr>
+              <th>用途</th>
+              <th>API</th>
+              <th>モデル</th>
+              <th>入力</th>
+              <th>出力</th>
+              <th>1時間目安</th>
+              <th>備考</th>
+            </tr>
+          </thead>
+          <tbody id="costTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cost-panel" id="apiKeysPanel">
+      <div class="cost-panel-header">
+        <span>APIキー管理</span>
+        <button id="apiKeysCloseBtn">閉じる</button>
+      </div>
+      <div class="cost-panel-body">
+        <p class="cost-note">キーはこのブラウザにだけ保存します。保存後は各API呼び出し時に一時的に送信します。</p>
+        <div class="api-key-grid">
+          <label for="openaiKeyInput">OpenAI</label>
+          <input id="openaiKeyInput" type="password" autocomplete="off" placeholder="sk-..." />
+          <label for="geminiKeyInput">Gemini</label>
+          <input id="geminiKeyInput" type="password" autocomplete="off" placeholder="AIza..." />
+          <label for="claudeKeyInput">Claude</label>
+          <input id="claudeKeyInput" type="password" autocomplete="off" placeholder="sk-ant-..." />
+        </div>
+        <div class="api-key-actions">
+          <button id="apiKeysSaveBtn" class="primary">保存</button>
+          <button id="apiKeysDeleteBtn" class="danger">削除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cost-panel" id="archivePanel">
+      <div class="cost-panel-header">
+        <span>保存履歴</span>
+        <button id="archiveCloseBtn">閉じる</button>
+      </div>
+      <div class="cost-panel-body">
+        <p class="cost-note">記録名は後から変更できます。ファイルIDは開始時間から作ります。</p>
+        <div class="api-key-grid">
+          <label for="archiveNameInput">記録名</label>
+          <input id="archiveNameInput" type="text" autocomplete="off" placeholder="例: 2026-05-24 セミナー前半" />
+          <span></span>
+          <button id="archiveSaveBtn" class="primary">保存/更新</button>
+        </div>
+        <table class="cost-table">
+          <thead>
+            <tr>
+              <th>記録名</th>
+              <th>開始</th>
+              <th>終了</th>
+              <th>時間</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="archiveTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cost-panel" id="dictionaryPanel">
+      <div class="cost-panel-header">
+        <span>誤認識辞書</span>
+        <button id="dictionaryCloseBtn">閉じる</button>
+      </div>
+      <div class="cost-panel-body">
+        <p class="cost-note">正しい語と、誤認識されやすい語を登録します。誤認識が複数ある場合は1行に1つずつ入力します。</p>
+        <table class="cost-table dictionary-table">
+          <thead>
+            <tr>
+              <th>正しい語</th>
+              <th>誤認識</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="dictionaryTableBody"></tbody>
+        </table>
+        <div class="api-key-actions">
+          <button id="dictionaryAddBtn">追加</button>
+          <button id="dictionarySaveBtn" class="primary">保存</button>
+          <button id="dictionaryReloadBtn">再読込</button>
+          <button id="dictionaryApplyBtn">文字に適用</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cost-panel" id="referenceContextPanel">
+      <div class="cost-panel-header">
+        <span>参照資料</span>
+        <button id="referenceContextCloseBtn">閉じる</button>
+      </div>
+      <div class="cost-panel-body">
+        <p class="cost-note">セミナー資料や前回文字起こしを入れると、A文字起こし・要約・辞書補正の文脈として使います。</p>
+        <div class="api-key-grid">
+          <label for="referenceContextProfileSelect">プロファイル</label>
+          <select id="referenceContextProfileSelect"></select>
+          <span></span>
+          <div id="referenceContextProfileStatus" class="reference-profile-status">選択中: なし</div>
+          <label for="referenceContextEnabledInput">使用</label>
+          <label class="switch-row"><input id="referenceContextEnabledInput" type="checkbox" /> 有効</label>
+          <label for="referenceContextTitleInput">名称</label>
+          <input id="referenceContextTitleInput" type="text" placeholder="例: ロールシャッハ6日間講座" />
+          <label for="referenceContextDescriptionInput">文脈</label>
+          <textarea id="referenceContextDescriptionInput" rows="3" placeholder="例: ロールシャッハ・テスト、包括システム、コーディングの専門セミナー"></textarea>
+          <label for="referenceContextTermsInput">専門語</label>
+          <textarea id="referenceContextTermsInput" rows="5" placeholder="1行に1語。例: 包括システム&#10;反応領域&#10;発達水準"></textarea>
+          <label for="referenceContextSourceInput">資料本文</label>
+          <textarea id="referenceContextSourceInput" rows="9" placeholder="前回文字起こしや資料テキストを貼り付け"></textarea>
+        </div>
+        <div class="api-key-actions">
+          <button id="referenceContextNewBtn">新規</button>
+          <button id="referenceContextDeleteBtn" class="danger">削除</button>
+          <button id="referenceContextFileBtn">TXT読込</button>
+          <button id="referenceContextReloadBtn">再読込</button>
+          <button id="referenceContextSaveBtn" class="primary">保存</button>
+          <button id="referenceContextExtractBtn">専門語抽出</button>
+          <button id="referenceContextApplyDictionaryBtn">辞書へ反映</button>
+        </div>
+        <input id="referenceContextFileInput" type="file" accept=".txt,.md,text/plain,text/markdown" hidden />
+      </div>
+    </div>
+
+    <div class="workspace mode-3" id="workspace">
+      <section class="panel" id="panel-transcript">
+        <div class="panel-header">文字</div>
+        <div class="panel-body">（なし）</div>
+      </section>
+      <div class="splitter" id="splitter-transcript-summary" data-upper="transcript" data-lower="summary"></div>
+
+      <section class="panel" id="panel-summary">
+        <div class="panel-header">要約</div>
+        <div class="panel-body">（なし）</div>
+      </section>
+      <div class="splitter" id="splitter-summary-key" data-upper="summary" data-lower="key"></div>
+
+      <section class="panel" id="panel-keypoints">
+        <div class="panel-header">重要</div>
+        <div class="panel-body">（なし）</div>
+      </section>
+    </div>
+
+    <div class="statusbar">
+      <div id="statusLeft">Semi-notes</div>
+      <div class="status-right">
+        <span id="pendingStatus">未処理:0</span>
+        <span id="appStatus">待機中</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let transcript = '';
+    let summary = '';
+    let keypoints = '';
+    let transcriptEnglish = '';
+    let translationPairs = [];
+    let pendingTranslationOriginal = '';
+    let archiveId = '';
+    let archiveName = '';
+    let archiveStartedAt = '';
+    let archiveEndedAt = '';
+    let archiveItems = [];
+    let archiveSaveTimer = null;
+
+    let isDark = true;
+    let fontSize = 14;
+    let fontFamily = 'system';
+    let layoutMode = 3;
+    let viewMode = 'detail';
+    let selectedPanels = ['transcript', 'summary', 'key'];
+    let operationMode = 'liveChunk';
+    let sttProvider = 'openai';
+    let sttModel = 'gpt-realtime-whisper';
+    let translateMode = false;
+    let showOriginal = false;
+    let summaryProvider = 'openai';
+    let summaryModel = 'gpt-5.4';
+    let speakerSeparated = false;
+    let contextNote = '';
+    let costPanelOpen = false;
+    let apiKeysPanelOpen = false;
+    let archivePanelOpen = false;
+    let dictionaryPanelOpen = false;
+    let referenceContextPanelOpen = false;
+    let dictionaryItems = [];
+    let referenceContextItem = { enabled: false, title: '', description: '', terms: [], dictionary_candidates: [], source_text: '' };
+    let referenceContextProfiles = [];
+    let activeReferenceContextId = '';
+    let autoReferenceExtractInFlight = false;
+    let lastAutoReferenceExtractKey = '';
+    let apiKeys = { openai: '', gemini: '', claude: '' };
+    let settingsOpen = false;
+
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let isRecording = false;
+    let isStopping = false;
+    let recordingQueue = [];
+    let processingQueue = false;
+    let pendingSummarize = false;
+    let recordingChunkCount = 0;
+    let contentToken = 0;
+    let segmentTimer = null;
+    let segmentChunks = [];
+    let recordingMimeType = '';
+    let recordingToken = 0;
+    let audioContext = null;
+    let audioSource = null;
+    let audioProcessor = null;
+    let pcmChunks = [];
+    let pcmFlushTimer = null;
+    let pcmSampleRate = 48000;
+    let transcribedSegmentCount = 0;
+    let summarizedSegmentCount = 0;
+    let lastSummaryAt = 0;
+    let summarizedTextLength = 0;
+    let browserRecognition = null;
+    let browserSpeechActive = false;
+    let realtimePc = null;
+    let realtimeDc = null;
+    let realtimeWs = null;
+    let realtimeStream = null;
+    let realtimeCommitTimer = null;
+    let realtimeAudioContext = null;
+    let realtimeAudioSource = null;
+    let realtimeAudioProcessor = null;
+    let realtimeEventCount = 0;
+    let realtimeInterrupted = false;
+    let realtimeStartedAt = 0;
+    let realtimeIgnoreUntil = 0;
+    let liveInterimText = '';
+    let summaryInFlight = false;
+    let pasteSummaryTimer = null;
+    let pendingCount = 0;
+    const sessionId = `seminotes-${new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14)}`;
+    const REALTIME_COMMIT_MS = 10 * 1000;
+    const AUTO_REFERENCE_MIN_CHARS = 1800;
+    let chunkMs = REALTIME_COMMIT_MS;
+    let panelWeights = {
+      transcript: 1.2,
+      summary: 0.8,
+      key: 1
+    };
+
+    const CHUNK_PRESETS = [
+      { label: '30秒', ms: 30 * 1000 },
+      { label: '3秒', ms: 3 * 1000 },
+      { label: '1分', ms: 60 * 1000 },
+      { label: '3分', ms: 3 * 60 * 1000 },
+      { label: '5分', ms: 5 * 60 * 1000 }
+    ];
+    const PANEL_PRESETS = [
+      { label: '1:文字', panels: ['transcript'] },
+      { label: '2:文+要', panels: ['transcript', 'summary'] },
+      { label: '2:要+重', panels: ['summary', 'key'] },
+      { label: '3:全部', panels: ['transcript', 'summary', 'key'] }
+    ];
+    const SUMMARY_EVERY_SEGMENTS = 1;
+    const SUMMARY_MIN_INTERVAL_MS = 30 * 1000;
+    const SUMMARY_MIN_NEW_CHARS = 160;
+    const USE_BROWSER_SPEECH_PREVIEW = false;
+    const UI_STATE_VERSION = 3;
+    const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:5001' : '';
+
+    const workspace = document.getElementById('workspace');
+    const transcriptPanel = document.getElementById('panel-transcript');
+    const summaryPanel = document.getElementById('panel-summary');
+    const keypointsPanel = document.getElementById('panel-keypoints');
+    const splitterTranscriptSummary = document.getElementById('splitter-transcript-summary');
+    const splitterSummaryKey = document.getElementById('splitter-summary-key');
+
+    const transcriptBody = transcriptPanel.querySelector('.panel-body');
+    const summaryBody = summaryPanel.querySelector('.panel-body');
+    const keypointsBody = keypointsPanel.querySelector('.panel-body');
+    transcriptBody.contentEditable = 'true';
+    transcriptBody.spellcheck = false;
+
+    const statusLeft = document.getElementById('statusLeft');
+    const appStatus = document.getElementById('appStatus');
+    const pendingStatus = document.getElementById('pendingStatus');
+    const fileInput = document.getElementById('fileInput');
+    const fontValue = document.getElementById('fontValue');
+    const themeToggle = document.getElementById('themeToggle');
+    const fontFamilySelect = document.getElementById('fontFamilySelect');
+
+    const loadBtn = document.getElementById('loadBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const archiveBtn = document.getElementById('archiveBtn');
+    const chunkBtn = document.getElementById('chunkBtn');
+    const speakerBtn = document.getElementById('speakerBtn');
+    const layoutBtn = document.getElementById('layoutBtn');
+    const startBtn = document.getElementById('startBtn');
+    const modeUnderstandBtn = document.getElementById('modeUnderstandBtn');
+    const modeDetailBtn = document.getElementById('modeDetailBtn');
+    const modeTranscriptBtn = document.getElementById('modeTranscriptBtn');
+    const modeSummaryBtn = document.getElementById('modeSummaryBtn');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const resummarizeBtn = document.getElementById('resummarizeBtn');
+    const rekeypointsBtn = document.getElementById('rekeypointsBtn');
+    const modeKeyBtn = document.getElementById('modeKeyBtn');
+    const postprocessModeBtn = document.getElementById('postprocessModeBtn');
+    const liveChunkModeBtn = document.getElementById('liveChunkModeBtn');
+    const translateBtn = document.getElementById('translateBtn');
+    const toggleOriginalBtn = document.getElementById('toggleOriginalBtn');
+    const operationModeLabel = document.getElementById('operationModeLabel');
+    const sttProviderSelect = document.getElementById('sttProviderSelect');
+    const sttModelSelect = document.getElementById('sttModelSelect');
+    const summaryProviderSelect = document.getElementById('summaryProviderSelect');
+    const summaryModelSelect = document.getElementById('summaryModelSelect');
+    const contextInput = document.getElementById('contextInput');
+    const contextClearBtn = document.getElementById('contextClearBtn');
+    const costBtn = document.getElementById('costBtn');
+    const apiKeysBtn = document.getElementById('apiKeysBtn');
+    const dictionaryBtn = document.getElementById('dictionaryBtn');
+    const referenceContextBtn = document.getElementById('referenceContextBtn');
+    const costRefreshBtn = document.getElementById('costRefreshBtn');
+    const costCloseBtn = document.getElementById('costCloseBtn');
+    const costPanel = document.getElementById('costPanel');
+    const apiKeysPanel = document.getElementById('apiKeysPanel');
+    const archivePanel = document.getElementById('archivePanel');
+    const dictionaryPanel = document.getElementById('dictionaryPanel');
+    const dictionaryCloseBtn = document.getElementById('dictionaryCloseBtn');
+    const dictionaryAddBtn = document.getElementById('dictionaryAddBtn');
+    const dictionarySaveBtn = document.getElementById('dictionarySaveBtn');
+    const dictionaryReloadBtn = document.getElementById('dictionaryReloadBtn');
+    const dictionaryApplyBtn = document.getElementById('dictionaryApplyBtn');
+    const dictionaryTableBody = document.getElementById('dictionaryTableBody');
+    const referenceContextPanel = document.getElementById('referenceContextPanel');
+    const referenceContextCloseBtn = document.getElementById('referenceContextCloseBtn');
+    const referenceContextReloadBtn = document.getElementById('referenceContextReloadBtn');
+    const referenceContextSaveBtn = document.getElementById('referenceContextSaveBtn');
+    const referenceContextExtractBtn = document.getElementById('referenceContextExtractBtn');
+    const referenceContextApplyDictionaryBtn = document.getElementById('referenceContextApplyDictionaryBtn');
+    const referenceContextProfileSelect = document.getElementById('referenceContextProfileSelect');
+    const referenceContextProfileStatus = document.getElementById('referenceContextProfileStatus');
+    const referenceContextNewBtn = document.getElementById('referenceContextNewBtn');
+    const referenceContextDeleteBtn = document.getElementById('referenceContextDeleteBtn');
+    const referenceContextFileBtn = document.getElementById('referenceContextFileBtn');
+    const referenceContextFileInput = document.getElementById('referenceContextFileInput');
+    const referenceContextEnabledInput = document.getElementById('referenceContextEnabledInput');
+    const referenceContextTitleInput = document.getElementById('referenceContextTitleInput');
+    const referenceContextDescriptionInput = document.getElementById('referenceContextDescriptionInput');
+    const referenceContextTermsInput = document.getElementById('referenceContextTermsInput');
+    const referenceContextSourceInput = document.getElementById('referenceContextSourceInput');
+    const archiveCloseBtn = document.getElementById('archiveCloseBtn');
+    const archiveSaveBtn = document.getElementById('archiveSaveBtn');
+    const archiveNameInput = document.getElementById('archiveNameInput');
+    const archiveTableBody = document.getElementById('archiveTableBody');
+    const apiKeysCloseBtn = document.getElementById('apiKeysCloseBtn');
+    const apiKeysSaveBtn = document.getElementById('apiKeysSaveBtn');
+    const apiKeysDeleteBtn = document.getElementById('apiKeysDeleteBtn');
+    const openaiKeyInput = document.getElementById('openaiKeyInput');
+    const geminiKeyInput = document.getElementById('geminiKeyInput');
+    const claudeKeyInput = document.getElementById('claudeKeyInput');
+    const costNote = document.getElementById('costNote');
+    const costTableBody = document.getElementById('costTableBody');
+    const advancedSettingsGroups = Array.from(document.querySelectorAll('.advanced-settings'));
+
+    const REALTIME_STT_MODELS = {
+      openai: [
+        { value: 'gpt-realtime-whisper', label: 'GPT Realtime Whisper' }
+      ]
+    };
+
+    const FILE_STT_MODELS = {
+      openai: [
+        { value: 'gpt-4o-transcribe', label: 'GPT-4o Transcribe' },
+        { value: 'whisper-1', label: 'Whisper-1' }
+      ],
+      gemini: [
+        { value: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash' },
+        { value: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro' },
+        { value: 'gemini-3-flash-preview', label: 'Gemini 3 Flash' },
+        { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+        { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' }
+      ]
+    };
+
+    const STT_MODELS = FILE_STT_MODELS;
+
+    let modelCosts = [
+      { purpose: 'B文字', provider: 'OpenAI', model: 'gpt-realtime-whisper', input: '$0.0171 / 分', output: '$0.000281 / 秒', hourly: '約 $1.03 / 時間 + 出力少量', note: 'B Realtime用。OpenAI公式のRealtime transcription時間課金。' },
+      { purpose: 'A文字', provider: 'OpenAI', model: 'gpt-4o-transcribe', input: '$2.50 / 1M tok', output: '$10.00 / 1M tok', hourly: '約 $0.36 / 時間', note: '音声トークン課金。1時間目安は従来の分課金相当で概算。' },
+      { purpose: 'A文字', provider: 'OpenAI', model: 'whisper-1', input: '-', output: '-', hourly: '約 $0.36 / 時間', note: '従来Whisper。$0.006/分換算。' },
+      { purpose: '要約/翻訳', provider: 'OpenAI', model: 'gpt-5.5-pro', input: '$30.00 / 1M tok', output: '$180.00 / 1M tok', hourly: '文章量次第', note: '高精度。長文は $60/$270。' },
+      { purpose: '要約/翻訳', provider: 'OpenAI', model: 'gpt-5.5', input: '$5.00 / 1M tok', output: '$30.00 / 1M tok', hourly: '文章量次第', note: '長文は $10/$45。' },
+      { purpose: '要約/翻訳', provider: 'OpenAI', model: 'gpt-5.4-pro', input: '$30.00 / 1M tok', output: '$180.00 / 1M tok', hourly: '文章量次第', note: '高精度。長文は $60/$270。' },
+      { purpose: '要約/翻訳', provider: 'OpenAI', model: 'gpt-5.4', input: '$2.50 / 1M tok', output: '$15.00 / 1M tok', hourly: '文章量次第', note: '長文は $5/$22.50。' },
+      { purpose: '文字/要約/翻訳', provider: 'Gemini', model: 'gemini-3.5-flash', input: '$1.50 / 1M tok', output: '$9.00 / 1M tok', hourly: '音声入力 約 $0.17 / 時間 + 出力', note: 'Gemini 3.5 Flash。1時間目安は32 audio tok/秒換算の概算。' },
+      { purpose: '文字/要約/翻訳', provider: 'Gemini', model: 'gemini-3.1-pro-preview', input: '$2.00 / 1M tok (<=200k tok)、$4.00 / 1M tok (>200k tok)', output: '$12.00 / 1M tok (<=200k tok)、$18.00 / 1M tok (>200k tok)', hourly: '音声入力 約 $0.23 / 時間 + 出力', note: 'Gemini 3.1 Pro。API ID は preview。1時間目安は32 audio tok/秒換算の概算。' },
+      { purpose: '文字/要約/翻訳', provider: 'Gemini', model: 'gemini-3-flash-preview', input: '$0.50 / 1M tok（テキスト等） $1.00 / 1M tok（音声）', output: '$3.00 / 1M tok', hourly: '音声入力 約 $0.12 / 時間 + 出力', note: 'Gemini 3 Flash Preview。' },
+      { purpose: '文字/要約/翻訳', provider: 'Gemini', model: 'gemini-2.5-flash', input: '$0.30 / 1M tok（テキスト等） $1.00 / 1M tok（音声）', output: '$2.50 / 1M tok', hourly: '音声入力 約 $0.12 / 時間 + 出力', note: 'Gemini 2.5 Flash。' },
+      { purpose: '文字/要約/翻訳', provider: 'Gemini', model: 'gemini-2.5-pro', input: '$1.25 / 1M tok', output: '$10.00 / 1M tok', hourly: '音声入力 約 $0.14 / 時間 + 出力', note: '20万tok以下。1時間目安は32 audio tok/秒換算の概算。' },
+      { purpose: '要約/翻訳', provider: 'Claude', model: 'claude-fable-5', input: '$10 / 1M tok', output: '$50 / 1M tok', hourly: '文章量次第', note: '最上位。アカウントで未開放なら失敗します。' },
+      { purpose: '要約/翻訳', provider: 'Claude', model: 'claude-opus-4-8', input: '$5 / 1M tok', output: '$25 / 1M tok', hourly: '文章量次第', note: '現行Opus。' },
+      { purpose: '要約/翻訳', provider: 'Claude', model: 'claude-sonnet-4-6', input: '$3 / 1M tok', output: '$15 / 1M tok', hourly: '文章量次第', note: '現行Sonnet。' },
+    ];
+
+    function currentSttModels() {
+      if (operationMode === 'liveChunk') {
+        return REALTIME_STT_MODELS.openai;
+      }
+      return FILE_STT_MODELS[sttProvider] || FILE_STT_MODELS.openai;
+    }
+
+    const SUMMARY_MODELS = {
+      openai: [
+        { value: 'gpt-5.5-pro', label: 'GPT-5.5 Pro' },
+        { value: 'gpt-5.5', label: 'GPT-5.5' },
+        { value: 'gpt-5.4-pro', label: 'GPT-5.4 Pro' },
+        { value: 'gpt-5.4', label: 'GPT-5.4' },
+      ],
+      gemini: [
+        { value: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash' },
+        { value: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro' },
+        { value: 'gemini-3-flash-preview', label: 'Gemini 3 Flash' },
+        { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+        { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' }
+      ],
+      claude: [
+        { value: 'claude-fable-5', label: 'Claude Fable 5' },
+        { value: 'claude-opus-4-8', label: 'Claude Opus 4.8' },
+        { value: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' }
+      ]
+    };
+
+    function saveUiState() {
+      localStorage.setItem('semiNotesUi', JSON.stringify({
+        isDark,
+        fontSize,
+        fontFamily,
+        layoutMode,
+        viewMode,
+        selectedPanels,
+        operationMode,
+        sttProvider,
+        sttModel,
+        summaryProvider,
+        summaryModel,
+        speakerSeparated,
+        translateMode,
+        showOriginal,
+        chunkMs,
+        panelWeights,
+        costPanelOpen,
+        archivePanelOpen,
+        dictionaryPanelOpen,
+        referenceContextPanelOpen,
+        settingsOpen,
+        uiStateVersion: UI_STATE_VERSION
+      }));
+    }
+
+    function loadUiState() {
+      const raw = localStorage.getItem('semiNotesUi');
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        isDark = typeof data.isDark === 'boolean' ? data.isDark : true;
+        fontSize = Number(data.fontSize || 14);
+        const savedFontFamily = data.fontFamily === 'sans'
+          ? 'yu-gothic'
+          : data.fontFamily === 'serif'
+            ? 'yu-mincho'
+            : data.fontFamily;
+        fontFamily = [
+          'system',
+          'yu-gothic',
+          'meiryo',
+          'noto-sans',
+          'hiragino-sans',
+          'ms-gothic',
+          'yu-mincho',
+          'hiragino-mincho',
+          'ms-mincho',
+          'mono'
+        ].includes(savedFontFamily) ? savedFontFamily : 'system';
+        layoutMode = Number(data.layoutMode || 3);
+        viewMode = data.viewMode || 'detail';
+        selectedPanels = normalizeSelectedPanels(data.selectedPanels);
+        operationMode = data.operationMode === 'liveChunk' ? 'liveChunk' : 'postprocess';
+        sttProvider = data.sttProvider === 'gemini' ? 'gemini' : 'openai';
+        sttModel = data.sttModel || STT_MODELS[sttProvider][0].value;
+        translateMode = data.translateMode === true;
+        showOriginal = data.showOriginal === undefined ? false : !!data.showOriginal;
+        summaryProvider = ['openai', 'gemini', 'claude'].includes(data.summaryProvider) ? data.summaryProvider : 'openai';
+        summaryModel = data.summaryModel || SUMMARY_MODELS[summaryProvider][0].value;
+        speakerSeparated = data.uiStateVersion === UI_STATE_VERSION && data.speakerSeparated === true;
+        contextNote = '';
+        costPanelOpen = !!data.costPanelOpen;
+        archivePanelOpen = !!data.archivePanelOpen;
+        dictionaryPanelOpen = !!data.dictionaryPanelOpen;
+        referenceContextPanelOpen = !!data.referenceContextPanelOpen;
+        settingsOpen = !!data.settingsOpen;
+        chunkMs = closestChunkMs(
+          Number.isFinite(data.chunkMs)
+            ? data.chunkMs
+            : data.uiStateVersion === UI_STATE_VERSION && Number.isInteger(data.chunkPresetIndex)
+              ? [30 * 1000, 60 * 1000, 3 * 60 * 1000][data.chunkPresetIndex]
+              : 60 * 1000
+        );
+        if (data.panelWeights) {
+          panelWeights = normalizePanelWeights(data.panelWeights);
+        }
+        if (viewMode === 'all') viewMode = 'detail';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadApiKeys() {
+      const raw = localStorage.getItem('semiNotesApiKeys');
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        apiKeys = {
+          openai: String(data.openai || ''),
+          gemini: String(data.gemini || ''),
+          claude: String(data.claude || '')
+        };
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveApiKeys() {
+      localStorage.setItem('semiNotesApiKeys', JSON.stringify(apiKeys));
+    }
+
+    function deleteApiKeys() {
+      apiKeys = { openai: '', gemini: '', claude: '' };
+      localStorage.removeItem('semiNotesApiKeys');
+    }
+
+    function apiKeyHeaders() {
+      const headers = {};
+      if (apiKeys.openai) headers['X-Seminotes-OpenAI-Key'] = apiKeys.openai;
+      if (apiKeys.gemini) headers['X-Seminotes-Gemini-Key'] = apiKeys.gemini;
+      if (apiKeys.claude) headers['X-Seminotes-Claude-Key'] = apiKeys.claude;
+      return headers;
+    }
+
+    function normalizeSelectedPanels(value) {
+      const allowed = ['transcript', 'summary', 'key'];
+      const next = Array.isArray(value)
+        ? value.filter((item, index) => allowed.includes(item) && value.indexOf(item) === index)
+        : [];
+      return next.length > 0 ? next : ['transcript', 'summary', 'key'];
+    }
+
+    function setSelectedPanels(panels, nextViewMode = 'custom') {
+      selectedPanels = normalizeSelectedPanels(panels);
+      layoutMode = selectedPanels.length;
+      viewMode = nextViewMode;
+    }
+
+    function toggleSelectedPanel(panel) {
+      const current = normalizeSelectedPanels(selectedPanels);
+      const hasPanel = current.includes(panel);
+      const next = hasPanel
+        ? current.filter((item) => item !== panel)
+        : [...current, panel].filter((item, index, array) => array.indexOf(item) === index);
+      setSelectedPanels(next.length ? next : [panel], 'custom');
+    }
+
+    function samePanels(left, right) {
+      const a = normalizeSelectedPanels(left);
+      const b = normalizeSelectedPanels(right);
+      return a.length === b.length && a.every((item, index) => item === b[index]);
+    }
+
+    function currentPanelPreset() {
+      return PANEL_PRESETS.find((preset) => samePanels(selectedPanels, preset.panels));
+    }
+
+    function normalizePanelWeights(value) {
+      const source = value || {};
+      return {
+        transcript: Math.min(4, Math.max(0.3, Number(source.transcript) || 1.2)),
+        summary: Math.min(4, Math.max(0.3, Number(source.summary) || 0.8)),
+        key: Math.min(4, Math.max(0.3, Number(source.key) || 1))
+      };
+    }
+
+    function closestChunkMs(value) {
+      const target = Number(value) || 60 * 1000;
+      return CHUNK_PRESETS.reduce((best, preset) => (
+        Math.abs(preset.ms - target) < Math.abs(best.ms - target) ? preset : best
+      ), CHUNK_PRESETS[1]).ms;
+    }
+
+    function formatChunkLabel() {
+      return CHUNK_PRESETS.find((preset) => preset.ms === chunkMs)?.label || '1分';
+    }
+
+    function resolveFontFamily() {
+      const fonts = {
+        system: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        'yu-gothic': '"Yu Gothic", "YuGothic", "Yu Gothic UI", sans-serif',
+        meiryo: '"Meiryo", "Yu Gothic", sans-serif',
+        'noto-sans': '"Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", sans-serif',
+        'hiragino-sans': '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif',
+        'ms-gothic': '"MS PGothic", "MS Gothic", sans-serif',
+        'yu-mincho': '"Yu Mincho", "YuMincho", "Hiragino Mincho ProN", serif',
+        'hiragino-mincho': '"Hiragino Mincho ProN", "Yu Mincho", serif',
+        'ms-mincho': '"MS PMincho", "MS Mincho", serif',
+        mono: '"SFMono-Regular", Consolas, "Cascadia Mono", "Yu Gothic UI", monospace'
+      };
+      return fonts[fontFamily] || fonts.system;
+    }
+
+    function normalizeSummaryModel() {
+      const models = SUMMARY_MODELS[summaryProvider] || SUMMARY_MODELS.openai;
+      if (!models.some((item) => item.value === summaryModel)) {
+        summaryModel = models[0].value;
+      }
+    }
+
+    function normalizeSttModel() {
+      if (operationMode === 'liveChunk') {
+        sttProvider = 'openai';
+        sttModel = 'gpt-realtime-whisper';
+        return;
+      }
+      const models = FILE_STT_MODELS[sttProvider] || FILE_STT_MODELS.openai;
+      if (!models.some((item) => item.value === sttModel)) {
+        sttModel = models[0].value;
+      }
+    }
+
+    function updateSttModelOptions() {
+      normalizeSttModel();
+      const models = currentSttModels();
+      sttModelSelect.innerHTML = '';
+      models.forEach((model) => {
+        const option = document.createElement('option');
+        option.value = model.value;
+        option.textContent = model.label;
+        sttModelSelect.appendChild(option);
+      });
+      sttModelSelect.value = sttModel;
+    }
+
+    function updateSummaryModelOptions() {
+      normalizeSummaryModel();
+      const models = SUMMARY_MODELS[summaryProvider] || SUMMARY_MODELS.openai;
+      summaryModelSelect.innerHTML = '';
+      models.forEach((model) => {
+        const option = document.createElement('option');
+        option.value = model.value;
+        option.textContent = model.label;
+        summaryModelSelect.appendChild(option);
+      });
+      summaryModelSelect.value = summaryModel;
+    }
+
+    function backupCurrentContent() {
+      if (!transcript && !summary && !keypoints && !transcriptEnglish && !translationPairs.length) return;
+      localStorage.setItem('semiNotesBackup', JSON.stringify({
+        transcript,
+        summary,
+        keypoints,
+        transcriptEnglish,
+        translationPairs,
+        savedAt: new Date().toISOString()
+      }));
+      scheduleArchiveSave();
+    }
+
+    function applyLayout() {
+      workspace.classList.remove('mode-1', 'mode-2', 'mode-3');
+      workspace.classList.add(`mode-${layoutMode}`);
+      layoutBtn.textContent = `段切替:${layoutMode}`;
+    }
+
+    function applyViewMode() {
+      const visiblePanels = normalizeSelectedPanels(selectedPanels);
+      modeTranscriptBtn.classList.toggle('active', visiblePanels.includes('transcript'));
+      modeSummaryBtn.classList.toggle('active', visiblePanels.includes('summary'));
+      modeKeyBtn.classList.toggle('active', visiblePanels.includes('key'));
+
+      transcriptPanel.style.display = visiblePanels.includes('transcript') ? 'flex' : 'none';
+      summaryPanel.style.display = visiblePanels.includes('summary') ? 'flex' : 'none';
+      keypointsPanel.style.display = visiblePanels.includes('key') ? 'flex' : 'none';
+
+      const showTranscriptSummary = visiblePanels.includes('transcript') && (visiblePanels.includes('summary') || visiblePanels.includes('key'));
+      const showSummaryKey = visiblePanels.includes('summary') && visiblePanels.includes('key');
+      splitterTranscriptSummary.dataset.upper = 'transcript';
+      splitterTranscriptSummary.dataset.lower = visiblePanels.includes('summary') ? 'summary' : 'key';
+      splitterSummaryKey.dataset.upper = 'summary';
+      splitterSummaryKey.dataset.lower = 'key';
+      splitterTranscriptSummary.style.display = showTranscriptSummary ? 'block' : 'none';
+      splitterSummaryKey.style.display = showSummaryKey ? 'block' : 'none';
+
+      workspace.classList.remove('mode-1', 'mode-2', 'mode-3');
+      if (visiblePanels.length === 1) {
+        workspace.classList.add('mode-1');
+      } else if (visiblePanels.length === 2) {
+        workspace.classList.add('mode-2');
+      } else {
+        workspace.classList.add('mode-3');
+      }
+
+      const rows = [];
+      if (visiblePanels.includes('transcript')) rows.push(`${panelWeights.transcript}fr`);
+      if (showTranscriptSummary) rows.push('var(--gap)');
+      if (visiblePanels.includes('summary')) rows.push(`${panelWeights.summary}fr`);
+      if (showSummaryKey) rows.push('var(--gap)');
+      if (visiblePanels.includes('key')) rows.push(`${panelWeights.key}fr`);
+      workspace.style.gridTemplateRows = rows.join(' ');
+    }
+
+    function render() {
+      document.body.classList.toggle('dark', isDark);
+      document.documentElement.style.setProperty('--font-size', `${fontSize}px`);
+      document.documentElement.style.setProperty('--font-family', resolveFontFamily());
+      fontValue.textContent = String(fontSize);
+      themeToggle.checked = isDark;
+      fontFamilySelect.value = fontFamily;
+      if (document.activeElement !== contextInput) {
+        contextInput.value = contextNote;
+      }
+      updateSttModelOptions();
+      updateSummaryModelOptions();
+      renderCostTable();
+      sttProviderSelect.value = sttProvider;
+      summaryProviderSelect.value = summaryProvider;
+      costPanel.classList.toggle('open', costPanelOpen);
+      apiKeysPanel.classList.toggle('open', apiKeysPanelOpen);
+      archivePanel.classList.toggle('open', archivePanelOpen);
+      dictionaryPanel.classList.toggle('open', dictionaryPanelOpen);
+      referenceContextPanel.classList.toggle('open', referenceContextPanelOpen);
+      apiKeysBtn.classList.toggle('active', apiKeysPanelOpen);
+      archiveBtn.classList.toggle('active', archivePanelOpen);
+      dictionaryBtn.classList.toggle('active', dictionaryPanelOpen);
+      referenceContextBtn.classList.toggle('active', referenceContextPanelOpen);
+      renderDictionaryTable();
+      renderReferenceContextForm();
+      if (document.activeElement !== archiveNameInput) {
+        archiveNameInput.value = archiveName;
+      }
+      if (document.activeElement !== openaiKeyInput) openaiKeyInput.value = apiKeys.openai;
+      if (document.activeElement !== geminiKeyInput) geminiKeyInput.value = apiKeys.gemini;
+      if (document.activeElement !== claudeKeyInput) claudeKeyInput.value = apiKeys.claude;
+      advancedSettingsGroups.forEach((group) => {
+        group.classList.toggle('collapsed', !settingsOpen);
+      });
+      settingsBtn.classList.toggle('active', settingsOpen);
+      settingsBtn.textContent = settingsOpen ? '設定▲' : '設定';
+      postprocessModeBtn.classList.toggle('active', operationMode === 'postprocess');
+      liveChunkModeBtn.classList.toggle('active', operationMode === 'liveChunk');
+      operationModeLabel.textContent = operationMode === 'liveChunk' ? 'B Realtime' : 'A 後処理';
+      startBtn.disabled = processingQueue || isStopping;
+      startBtn.textContent = isRecording || isStopping ? '停止' : '開始';
+      startBtn.classList.toggle('primary', !isRecording && !isStopping);
+      loadBtn.disabled = isRecording || processingQueue;
+      copyBtn.disabled = !transcript && !summary && !keypoints;
+      saveBtn.disabled = !transcript && !summary && !keypoints;
+      resummarizeBtn.disabled = !transcript.trim() || summaryInFlight;
+      rekeypointsBtn.disabled = !transcript.trim() || summaryInFlight;
+      pendingStatus.textContent = `未処理:${pendingCount}`;
+      chunkBtn.textContent = `確定:${formatChunkLabel()}`;
+      chunkBtn.style.display = 'none';
+      speakerBtn.classList.toggle('active', speakerSeparated);
+      speakerBtn.disabled = operationMode === 'liveChunk' || isRecording || processingQueue;
+      speakerBtn.textContent = operationMode === 'liveChunk'
+        ? '話者--'
+        : speakerSeparated ? '話者ON' : '話者';
+      sttProviderSelect.disabled = operationMode === 'liveChunk' || isRecording || processingQueue;
+      sttModelSelect.disabled = operationMode === 'liveChunk' || isRecording || processingQueue;
+      translateBtn.classList.toggle('active', translateMode);
+      translateBtn.textContent = '翻訳';
+      translateBtn.disabled = isRecording || processingQueue;
+      summaryProviderSelect.disabled = summaryInFlight;
+      summaryModelSelect.disabled = summaryInFlight;
+
+      if (document.activeElement !== transcriptBody) {
+        transcriptBody.innerHTML = '';
+        if (translateMode && transcriptEnglish.trim()) {
+          if (showOriginal) {
+            const container = document.createElement('div');
+            container.style.display = 'grid';
+            container.style.gridTemplateColumns = 'minmax(0, 48%) minmax(0, 52%)';
+            container.style.gap = '12px';
+            container.style.alignItems = 'start';
+
+            const pairs = translationPairs.length
+              ? translationPairs
+              : [{ original: transcriptEnglish, translated: transcript }];
+            pairs.forEach((pair, index) => {
+              const left = document.createElement('div');
+              left.style.borderRight = '1px solid var(--border)';
+              left.style.padding = '0 12px 10px 0';
+              left.style.whiteSpace = 'pre-wrap';
+              left.textContent = `${index === 0 ? '原文(EN):\n' : ''}${pair.original || ''}`;
+
+              const right = document.createElement('div');
+              right.style.padding = '0 0 10px 0';
+              right.style.whiteSpace = 'pre-wrap';
+              right.textContent = `${index === 0 ? '文字(和訳):\n' : ''}${pair.translated || ''}`;
+
+              container.appendChild(left);
+              container.appendChild(right);
+            });
+            if (liveInterimText) {
+              const right = document.createElement('div');
+              right.style.gridColumn = '2';
+              right.textContent = `(途中) ${liveInterimText}`;
+              container.appendChild(document.createElement('div'));
+              container.appendChild(right);
+            }
+            transcriptBody.appendChild(container);
+          } else {
+            transcriptBody.textContent = `文字(和訳):\n${transcript}` + (liveInterimText ? `\n\n(途中) ${liveInterimText}` : '');
+          }
+        } else {
+          transcriptBody.textContent = [transcript, liveInterimText].filter(Boolean).join('\n') || '（なし）';
+        }
+      }
+      summaryBody.innerText = summary || '（なし）';
+      keypointsBody.innerText = keypoints || '（なし）';
+      toggleOriginalBtn.classList.toggle('active', translateMode && showOriginal);
+      toggleOriginalBtn.textContent = '原文';
+      toggleOriginalBtn.title = showOriginal ? '英語原文を表示中' : '英語原文を非表示';
+      toggleOriginalBtn.disabled = !translateMode;
+      statusLeft.textContent = `Semi-notes / ${operationMode === 'liveChunk' ? 'B Realtime Whisper' : 'A 後処理'}`;
+      const preset = currentPanelPreset();
+      layoutBtn.textContent = preset ? preset.label : `表示:${normalizeSelectedPanels(selectedPanels).length}`;
+
+      applyViewMode();
+      saveUiState();
+    }
+
+    function renderCostTable() {
+      const selectedModels = new Set([sttModel, summaryModel]);
+      costTableBody.innerHTML = '';
+      modelCosts.forEach((item) => {
+        const row = document.createElement('tr');
+        row.classList.toggle('selected-row', selectedModels.has(item.model));
+        [item.purpose, item.provider, item.model, item.input, item.output, item.hourly || '', item.note].forEach((value) => {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+        costTableBody.appendChild(row);
+      });
+    }
+
+    async function refreshPricingTable(showStatus = true) {
+      try {
+        if (showStatus) {
+          appStatus.textContent = '料金表を更新中';
+          render();
+        }
+        const data = await apiFetch('/api/pricing', { method: 'GET' }, { retryDelays: [] });
+        if (Array.isArray(data.items) && data.items.length) {
+          modelCosts = data.items;
+        }
+        const updated = data.updated_at ? `更新: ${data.updated_at}` : '更新済み';
+        const sourceText = Array.isArray(data.sources) ? ` / 参照: ${data.sources.length}件` : '';
+        costNote.textContent = `単位はUSDです。テキストは100万トークンあたり、文字起こしは分あたりの目安です。${updated}${sourceText}`;
+        renderCostTable();
+        if (showStatus) appStatus.textContent = '料金表を更新しました';
+      } catch (err) {
+        console.warn('pricing refresh failed', err);
+        if (showStatus) appStatus.textContent = `料金更新エラー: ${err.message}`;
+      }
+      render();
+    }
+
+    function getSupportedAudioType() {
+      const candidates = [
+        'audio/mp4;codecs=mp4a.40.2',
+        'audio/mp4',
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus'
+      ];
+
+      if (!window.MediaRecorder) return '';
+      return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || '';
+    }
+
+    function extensionFromMimeType(mimeType) {
+      if (mimeType.includes('wav')) return 'wav';
+      if (mimeType.includes('mp4')) return 'm4a';
+      if (mimeType.includes('ogg')) return 'ogg';
+      return 'webm';
+    }
+
+    function formatImportant(data) {
+      return `ノート\n${plainNoteText(data.keypoints) || '（なし）'}\n\nキーワード\n${plainKeywordText(data.keywords) || '（なし）'}`.trim();
+    }
+
+    function plainNoteText(value) {
+      return (value || '')
+        .replace(/^#{1,6}\s*/gm, '')
+        .replace(/\*\*/g, '')
+        .replace(/^\s*[-*]\s+/gm, '・')
+        .trim();
+    }
+
+    function plainKeywordText(value) {
+      return (value || '')
+        .replace(/^#{1,6}\s*/gm, '')
+        .replace(/\*\*/g, '')
+        .replace(/^\s*[-*]\s+/gm, '')
+        .trim();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function appendBlock(current, next) {
+      const clean = (next || '').trim();
+      if (!clean) return current;
+      return current ? `${current}\n\n${clean}` : clean;
+    }
+
+    function appendTranslationPair(original, translated) {
+      const cleanOriginal = (original || '').trim();
+      const cleanTranslated = (translated || '').trim();
+      if (!cleanOriginal && !cleanTranslated) return;
+      translationPairs.push({ original: cleanOriginal, translated: cleanTranslated });
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatDuration(seconds) {
+      const total = Math.max(0, Math.round(Number(seconds) || 0));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h) return `${h}時間${String(m).padStart(2, '0')}分`;
+      if (m) return `${m}分${String(s).padStart(2, '0')}秒`;
+      return `${s}秒`;
+    }
+
+    function ensureArchiveStarted() {
+      if (archiveStartedAt) return;
+      archiveStartedAt = new Date().toISOString();
+      archiveId = archiveStartedAt.replace(/[-:T.]/g, '').slice(0, 14);
+    }
+
+    function startNewArchive() {
+      archiveStartedAt = new Date().toISOString();
+      archiveEndedAt = '';
+      archiveId = archiveStartedAt.replace(/[-:T.]/g, '').slice(0, 14);
+      archiveName = '';
+    }
+
+    function archivePayload() {
+      ensureArchiveStarted();
+      const endedAt = archiveEndedAt || new Date().toISOString();
+      const durationSeconds = Math.max(0, (new Date(endedAt).getTime() - new Date(archiveStartedAt).getTime()) / 1000);
+      return {
+        id: archiveId,
+        name: archiveName,
+        started_at: archiveStartedAt,
+        ended_at: endedAt,
+        duration_seconds: durationSeconds,
+        transcript,
+        transcript_english: transcriptEnglish,
+        translation_pairs: translationPairs,
+        summary,
+        keypoints,
+        metadata: {
+          translateMode,
+          summaryProvider,
+          summaryModel,
+          sttProvider,
+          sttModel
+        }
+      };
+    }
+
+    function hasArchiveContent() {
+      return !!(transcript || transcriptEnglish || summary || keypoints || translationPairs.length);
+    }
+
+    async function saveArchive({ showStatus = false, immediate = false } = {}) {
+      if (!hasArchiveContent()) return;
+      const payload = archivePayload();
+      const data = await apiFetch('/api/archives', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (data.item) {
+        const existing = archiveItems.filter((item) => item.id !== data.item.id);
+        archiveItems = [data.item, ...existing].sort((a, b) => String(b.started_at || '').localeCompare(String(a.started_at || '')));
+        renderArchiveTable();
+      }
+      if (showStatus || immediate) appStatus.textContent = '履歴に保存しました';
+      if (immediate) {
+        autoExtractReferenceContext('archive-save').catch((err) => console.warn('auto reference extract failed', err));
+      }
+    }
+
+    function scheduleArchiveSave() {
+      if (!hasArchiveContent()) return;
+      ensureArchiveStarted();
+      if (archiveSaveTimer) clearTimeout(archiveSaveTimer);
+      archiveSaveTimer = window.setTimeout(() => {
+        archiveSaveTimer = null;
+        saveArchive().catch((err) => console.warn('archive save failed', err));
+      }, 4000);
+    }
+
+    async function loadArchives() {
+      const data = await apiFetch('/api/archives', { method: 'GET' });
+      archiveItems = Array.isArray(data.items) ? data.items : [];
+      renderArchiveTable();
+    }
+
+    async function loadDictionary() {
+      const data = await apiFetch('/api/dictionary', { method: 'GET' });
+      dictionaryItems = Array.isArray(data.items) ? data.items : [];
+      appStatus.textContent = `辞書を読み込みました: ${dictionaryItems.length}件`;
+      render();
+    }
+
+    function normalizeReferenceContextItem(item = {}) {
+      const terms = Array.isArray(item.terms)
+        ? item.terms.map((value) => String(value || '').trim()).filter(Boolean)
+        : String(item.terms || '').split(/\r?\n|,/).map((value) => value.trim()).filter(Boolean);
+      const fallbackId = String(item.title || '').trim()
+        ? String(item.title || '').trim().replace(/[^\w\u3040-\u30ff\u3400-\u9fff-]+/g, '-').slice(0, 80)
+        : `profile-${Date.now()}`;
+      return {
+        id: String(item.id || fallbackId).trim(),
+        enabled: item.enabled === true,
+        title: String(item.title || '').trim(),
+        description: String(item.description || '').trim(),
+        terms: Array.from(new Set(terms)),
+        dictionary_candidates: Array.isArray(item.dictionary_candidates) ? item.dictionary_candidates : [],
+        source_text: String(item.source_text || ''),
+        updated_at: String(item.updated_at || '')
+      };
+    }
+
+    function normalizeReferenceContextProfiles(profiles = []) {
+      const seen = new Set();
+      return (Array.isArray(profiles) ? profiles : [])
+        .map((item) => normalizeReferenceContextItem(item))
+        .filter((item) => item.title || item.description || item.terms.length || item.source_text)
+        .map((item) => {
+          let id = item.id || `profile-${Date.now()}`;
+          const base = id;
+          let index = 2;
+          while (seen.has(id)) {
+            id = `${base}-${index}`;
+            index += 1;
+          }
+          seen.add(id);
+          return { ...item, id };
+        });
+    }
+
+    function setReferenceContextStore(data = {}) {
+      referenceContextProfiles = normalizeReferenceContextProfiles(data.profiles || data.store?.profiles || []);
+      activeReferenceContextId = String(data.active_id || data.store?.active_id || data.item?.id || '').trim();
+      if (!activeReferenceContextId && referenceContextProfiles.length) {
+        activeReferenceContextId = referenceContextProfiles[0].id;
+      }
+      if (activeReferenceContextId && !referenceContextProfiles.some((item) => item.id === activeReferenceContextId) && referenceContextProfiles.length) {
+        activeReferenceContextId = referenceContextProfiles[0].id;
+      }
+      referenceContextItem = normalizeReferenceContextItem(
+        referenceContextProfiles.find((item) => item.id === activeReferenceContextId) || data.item || {}
+      );
+    }
+
+    function referenceContextStorePayload() {
+      const profiles = normalizeReferenceContextProfiles(referenceContextProfiles);
+      return {
+        active_id: activeReferenceContextId,
+        profiles
+      };
+    }
+
+    async function saveReferenceContextStoreOnly(statusText = '') {
+      const data = await apiFetch('/api/reference-context', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ store: referenceContextStorePayload() })
+      });
+      setReferenceContextStore(data);
+      if (statusText) appStatus.textContent = statusText;
+      render();
+    }
+
+    function updateActiveReferenceProfile(item) {
+      const normalized = normalizeReferenceContextItem(item);
+      let found = false;
+      referenceContextProfiles = normalizeReferenceContextProfiles(referenceContextProfiles.map((profile) => {
+        if (profile.id === normalized.id) {
+          found = true;
+          return normalized;
+        }
+        return profile;
+      }));
+      if (!found) {
+        referenceContextProfiles = normalizeReferenceContextProfiles([...referenceContextProfiles, normalized]);
+      }
+      activeReferenceContextId = normalized.id;
+      referenceContextItem = normalized;
+      return normalized;
+    }
+
+    async function loadReferenceContext() {
+      const data = await apiFetch('/api/reference-context', { method: 'GET' });
+      setReferenceContextStore(data);
+      appStatus.textContent = referenceContextItem.enabled
+        ? `参照資料を読み込みました: ${referenceContextItem.title || '名称なし'} / ${referenceContextItem.terms.length}語`
+        : '参照資料は無効です';
+      render();
+    }
+
+    function collectReferenceContextItem() {
+      referenceContextItem = normalizeReferenceContextItem({
+        ...referenceContextItem,
+        id: activeReferenceContextId || referenceContextItem.id,
+        enabled: !!referenceContextEnabledInput?.checked,
+        title: referenceContextTitleInput?.value || '',
+        description: referenceContextDescriptionInput?.value || '',
+        terms: referenceContextTermsInput?.value || '',
+        source_text: referenceContextSourceInput?.value || ''
+      });
+      updateActiveReferenceProfile(referenceContextItem);
+      return referenceContextItem;
+    }
+
+    function renderReferenceContextForm() {
+      if (!referenceContextPanelOpen || !referenceContextEnabledInput) return;
+      const active = document.activeElement;
+      const fields = [
+        referenceContextProfileSelect,
+        referenceContextEnabledInput,
+        referenceContextTitleInput,
+        referenceContextDescriptionInput,
+        referenceContextTermsInput,
+        referenceContextSourceInput
+      ];
+      if (active && fields.includes(active) && active !== referenceContextProfileSelect) return;
+      if (referenceContextProfileSelect && active !== referenceContextProfileSelect) {
+        referenceContextProfileSelect.innerHTML = '';
+        referenceContextProfiles.forEach((profile) => {
+          const option = document.createElement('option');
+          option.value = profile.id;
+          option.textContent = profile.title || profile.id || '名称なし';
+          referenceContextProfileSelect.appendChild(option);
+        });
+        if (!referenceContextProfiles.length) {
+          const option = document.createElement('option');
+          option.value = '';
+          option.textContent = '参照資料なし';
+          referenceContextProfileSelect.appendChild(option);
+        }
+        referenceContextProfileSelect.value = activeReferenceContextId;
+      }
+      const item = normalizeReferenceContextItem(referenceContextItem);
+      if (referenceContextProfileStatus) {
+        referenceContextProfileStatus.textContent = `選択中: ${item.title || '名称なし'} / ${item.terms.length}語 / 候補${Array.isArray(item.dictionary_candidates) ? item.dictionary_candidates.length : 0}件 / 全${referenceContextProfiles.length}件`;
+      }
+      referenceContextEnabledInput.checked = item.enabled;
+      referenceContextTitleInput.value = item.title;
+      referenceContextDescriptionInput.value = item.description;
+      referenceContextTermsInput.value = item.terms.join('\n');
+      referenceContextSourceInput.value = item.source_text;
+    }
+
+    async function saveReferenceContext() {
+      const item = collectReferenceContextItem();
+      await saveReferenceContextStoreOnly('');
+      appStatus.textContent = referenceContextItem.enabled
+        ? `参照資料を保存しました: ${referenceContextItem.title || '名称なし'} / ${referenceContextItem.terms.length}語`
+        : '参照資料を保存しました（無効）';
+      render();
+    }
+
+    function buildAutoReferenceTitle() {
+      const base = archiveName || formatDateTime(archiveStartedAt || new Date().toISOString()) || '録音';
+      return `${base} 参照候補`;
+    }
+
+    function referenceExtractProvider() {
+      return ['openai', 'gemini', 'claude'].includes(summaryProvider) ? summaryProvider : 'openai';
+    }
+
+    function referenceExtractModel() {
+      return summaryModel || 'gpt-5.4';
+    }
+
+    async function autoExtractReferenceContext(reason = 'auto') {
+      const sourceText = transcript.trim();
+      if (sourceText.length < AUTO_REFERENCE_MIN_CHARS) return;
+      const extractKey = `${archiveId || sessionId}:${sourceText.length}`;
+      if (autoReferenceExtractInFlight || extractKey === lastAutoReferenceExtractKey) return;
+      autoReferenceExtractInFlight = true;
+      lastAutoReferenceExtractKey = extractKey;
+      const previousStatus = appStatus.textContent;
+      appStatus.textContent = '参照候補を自動抽出中';
+      render();
+      try {
+        const data = await apiFetch('/api/reference-context/extract', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: referenceContextItem.title || buildAutoReferenceTitle(),
+            item: referenceContextItem,
+            source_text: sourceText,
+            provider: referenceExtractProvider(),
+            model: referenceExtractModel()
+          })
+        }, {
+          retryDelays: [15000, 30000, 60000]
+        });
+        setReferenceContextStore(data);
+        const candidates = Array.isArray(referenceContextItem.dictionary_candidates)
+          ? referenceContextItem.dictionary_candidates.length
+          : 0;
+        appStatus.textContent = `参照候補を自動抽出しました: ${referenceContextItem.terms.length}語 / 辞書候補${candidates}件`;
+      } catch (err) {
+        console.warn('auto reference extract failed', reason, err);
+        lastAutoReferenceExtractKey = '';
+        appStatus.textContent = `参照候補の自動抽出エラー: ${err.message}`;
+      } finally {
+        autoReferenceExtractInFlight = false;
+        window.setTimeout(() => {
+          if (!isRecording && appStatus.textContent.startsWith('参照候補')) {
+            appStatus.textContent = previousStatus || '待機中';
+            render();
+          }
+        }, 6000);
+        render();
+      }
+    }
+
+    async function extractReferenceContext() {
+      const item = collectReferenceContextItem();
+      const sourceText = item.source_text || transcript;
+      if (!sourceText.trim()) {
+        appStatus.textContent = '資料本文または文字欄が空です';
+        return;
+      }
+      appStatus.textContent = '参照資料から専門語を抽出中';
+      render();
+      const data = await apiFetch('/api/reference-context/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: item.title,
+          item,
+          source_text: sourceText,
+          provider: referenceExtractProvider(),
+          model: referenceExtractModel()
+        })
+      }, {
+        retryDelays: [15000, 30000, 60000]
+      });
+      setReferenceContextStore(data);
+      appStatus.textContent = `専門語を抽出しました: ${referenceContextItem.terms.length}語`;
+      render();
+    }
+
+    async function applyReferenceContextToDictionary() {
+      const data = await apiFetch('/api/reference-context/apply-dictionary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item: collectReferenceContextItem() })
+      });
+      dictionaryItems = Array.isArray(data.items) ? data.items : dictionaryItems;
+      appStatus.textContent = `参照資料の候補を辞書へ反映しました: ${Number(data.added || 0)}件`;
+      render();
+    }
+
+    function normalizeDictionaryItem(item = {}) {
+      const canonical = String(item.canonical || '').trim();
+      const variants = Array.isArray(item.variants)
+        ? item.variants.map((value) => String(value || '').trim()).filter(Boolean)
+        : String(item.variants || '').split(/\r?\n|,/).map((value) => value.trim()).filter(Boolean);
+      return {
+        canonical,
+        variants: Array.from(new Set(variants.filter((value) => value !== canonical))),
+        note: String(item.note || '').trim()
+      };
+    }
+
+    function collectDictionaryItems() {
+      if (!dictionaryTableBody) return dictionaryItems;
+      dictionaryItems = Array.from(dictionaryTableBody.querySelectorAll('tr'))
+        .map((row) => normalizeDictionaryItem({
+          canonical: row.querySelector('[data-field="canonical"]')?.value || '',
+          variants: row.querySelector('[data-field="variants"]')?.value || '',
+          note: ''
+        }))
+        .filter((item) => item.canonical || item.variants.length || item.note);
+      return dictionaryItems;
+    }
+
+    function autoResizeTextarea(textarea) {
+      if (!textarea) return;
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.max(36, textarea.scrollHeight)}px`;
+    }
+
+    function renderDictionaryTable(force = false) {
+      if (!dictionaryTableBody || !dictionaryPanelOpen) return;
+      if (!force && document.activeElement && dictionaryTableBody.contains(document.activeElement)) return;
+      dictionaryTableBody.innerHTML = '';
+      dictionaryItems.forEach((item, index) => {
+        const normalized = normalizeDictionaryItem(item);
+        const row = document.createElement('tr');
+
+        const canonicalCell = document.createElement('td');
+        const canonicalInput = document.createElement('input');
+        canonicalInput.dataset.field = 'canonical';
+        canonicalInput.value = normalized.canonical;
+        canonicalInput.placeholder = '例: 動機付け';
+        canonicalInput.addEventListener('input', () => {
+          dictionaryItems[index] = normalizeDictionaryItem({ ...dictionaryItems[index], canonical: canonicalInput.value });
+        });
+        canonicalCell.appendChild(canonicalInput);
+
+        const variantsCell = document.createElement('td');
+        const variantsInput = document.createElement('textarea');
+        variantsInput.rows = 1;
+        variantsInput.dataset.field = 'variants';
+        variantsInput.value = normalized.variants.join('\n');
+        variantsInput.placeholder = '例: 同期付け';
+        variantsInput.addEventListener('input', () => {
+          dictionaryItems[index] = normalizeDictionaryItem({ ...dictionaryItems[index], variants: variantsInput.value });
+          autoResizeTextarea(variantsInput);
+        });
+        window.setTimeout(() => autoResizeTextarea(variantsInput), 0);
+        variantsCell.appendChild(variantsInput);
+
+        const opsCell = document.createElement('td');
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'danger';
+        deleteBtn.textContent = '削除';
+        deleteBtn.addEventListener('click', () => {
+          collectDictionaryItems();
+          dictionaryItems.splice(index, 1);
+          renderDictionaryTable(true);
+        });
+        opsCell.appendChild(deleteBtn);
+
+        row.appendChild(canonicalCell);
+        row.appendChild(variantsCell);
+        row.appendChild(opsCell);
+        dictionaryTableBody.appendChild(row);
+      });
+      if (!dictionaryItems.length) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 3;
+        cell.textContent = '辞書項目はありません。追加してください。';
+        row.appendChild(cell);
+        dictionaryTableBody.appendChild(row);
+      }
+    }
+
+    async function saveDictionary() {
+      const items = collectDictionaryItems();
+      const data = await apiFetch('/api/dictionary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items })
+      });
+      dictionaryItems = Array.isArray(data.items) ? data.items : [];
+      appStatus.textContent = `辞書を保存しました: ${dictionaryItems.length}件`;
+      render();
+    }
+
+    async function applyDictionaryToTranscript() {
+      if (!transcript.trim()) {
+        appStatus.textContent = '文字欄が空です';
+        return;
+      }
+      const data = await apiFetch('/api/dictionary/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: transcript })
+      });
+      transcript = (data.text || transcript).trim();
+      summarizedTextLength = 0;
+      const changes = Array.isArray(data.changes) ? data.changes : [];
+      const total = changes.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+      appStatus.textContent = total ? `辞書を文字に適用しました: ${total}件` : '辞書に一致する語はありません';
+      render();
+    }
+
+    function renderArchiveTable() {
+      if (!archiveTableBody) return;
+      archiveTableBody.innerHTML = '';
+      archiveItems.forEach((item) => {
+        const row = document.createElement('tr');
+        [item.name || item.id, formatDateTime(item.started_at), formatDateTime(item.ended_at), formatDuration(item.duration_seconds)].forEach((value) => {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+        const ops = document.createElement('td');
+        const load = document.createElement('button');
+        load.textContent = '復元';
+        load.addEventListener('click', () => loadArchive(item.id));
+        const del = document.createElement('button');
+        del.textContent = '削除';
+        del.className = 'danger';
+        del.addEventListener('click', () => deleteArchive(item.id));
+        ops.appendChild(load);
+        ops.appendChild(del);
+        row.appendChild(ops);
+        archiveTableBody.appendChild(row);
+      });
+    }
+
+    async function loadArchive(id) {
+      if (hasArchiveContent() && !confirm('現在の内容を置き換えて履歴を読み込みます。よろしいですか？')) return;
+      if (isRecording || isStopping || processingQueue) {
+        if (!confirm('録音または処理を止めて、履歴から復元します。よろしいですか？')) return;
+        if (operationMode === 'liveChunk') {
+          stopRealtimeTranscription(false);
+        } else if (isRecording) {
+          stopRecording();
+        }
+      }
+      const data = await apiFetch(`/api/archives/${encodeURIComponent(id)}`, { method: 'GET' });
+      contentToken += 1;
+      recordingQueue = [];
+      processingQueue = false;
+      pendingSummarize = false;
+      summaryInFlight = false;
+      liveInterimText = '';
+      realtimeInterrupted = false;
+      archiveId = data.id || id;
+      archiveName = data.name || '';
+      archiveStartedAt = data.started_at || '';
+      archiveEndedAt = data.ended_at || '';
+      transcript = data.transcript || '';
+      transcriptEnglish = data.transcript_english || '';
+      translationPairs = Array.isArray(data.translation_pairs) ? data.translation_pairs : [];
+      summary = data.summary || '';
+      keypoints = data.keypoints || '';
+      summarizedTextLength = transcript.length;
+      transcribedSegmentCount = transcript ? 1 : 0;
+      summarizedSegmentCount = transcribedSegmentCount;
+      archivePanelOpen = false;
+      backupCurrentContent();
+      appStatus.textContent = '履歴から復元しました';
+      render();
+    }
+
+    async function deleteArchive(id) {
+      if (!confirm('この保存履歴を削除します。よろしいですか？')) return;
+      await apiFetch(`/api/archives/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      archiveItems = archiveItems.filter((item) => item.id !== id);
+      renderArchiveTable();
+      appStatus.textContent = '履歴を削除しました';
+      render();
+    }
+
+    function appendTranslatedSegment(original, translated) {
+      const cleanOriginal = (original || '').trim();
+      const cleanTranslated = (translated || '').trim();
+      if (!cleanTranslated) return;
+      transcriptEnglish = transcriptEnglish ? `${transcriptEnglish}\n${cleanOriginal}` : cleanOriginal;
+      appendTranslationPair(cleanOriginal, cleanTranslated);
+      transcript = transcript ? `${transcript}\n${cleanTranslated}` : cleanTranslated;
+      transcribedSegmentCount += 1;
+      pendingSummarize = true;
+      backupCurrentContent();
+      logSnapshot('realtime-transcribe', { chunkText: cleanTranslated, original: cleanOriginal });
+      render();
+      maybeSummarizeLive();
+    }
+
+    function shouldFlushTranslationBuffer(text, force = false) {
+      const clean = (text || '').trim();
+      if (!clean) return false;
+      if (force) return true;
+      if (clean.length >= 420) return true;
+      return /[.!?]["')\]]?$/.test(clean);
+    }
+
+    async function bufferAndTranslateRealtimeSegment(segment, force = false) {
+      const clean = (segment || '').trim();
+      if (clean) {
+        pendingTranslationOriginal = pendingTranslationOriginal
+          ? `${pendingTranslationOriginal} ${clean}`
+          : clean;
+      }
+      if (!shouldFlushTranslationBuffer(pendingTranslationOriginal, force)) {
+        appStatus.textContent = '文末まで翻訳待ち';
+        render();
+        return;
+      }
+      const original = pendingTranslationOriginal.trim();
+      pendingTranslationOriginal = '';
+      const translated = await translateText(original);
+      appendTranslatedSegment(original, translated);
+    }
+
+    function logSnapshot(event, extra = {}) {
+      apiFetch('/api/log', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          sessionId,
+          event,
+          transcript,
+          transcriptEnglish,
+          translationPairs,
+          summary,
+          keypoints,
+          chunkPreset: formatChunkLabel(),
+          translateMode,
+          ...extra
+        })
+      }).catch((err) => {
+        console.warn('log failed', err);
+      });
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => window.setTimeout(resolve, ms));
+    }
+
+    function isRetryableApiError(error) {
+      const message = error?.message || '';
+      return error?.retryable || error?.status === 503 || message.includes('503') || message.includes('UNAVAILABLE') || message.includes('high demand');
+    }
+
+    function networkIssueMessage(context = 'API通信') {
+      if (navigator && navigator.onLine === false) {
+        return `${context}に失敗しました。ブラウザがオフラインです。Wi-Fi/テザリング/回線を確認してください。`;
+      }
+      return `${context}に失敗しました。ネットワーク不安定、サーバー停止、または一時的な回線切断の可能性があります。接続状態を確認してから再試行してください。`;
+    }
+
+    async function apiFetch(path, options, retryOptions = {}) {
+      const retryDelays = retryOptions.retryDelays || [];
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= retryDelays.length; attempt += 1) {
+        if (attempt > 0) {
+          const delay = retryDelays[attempt - 1];
+          appStatus.textContent = `API混雑中。${Math.round(delay / 1000)}秒後に再試行`;
+          render();
+          await wait(delay);
+        }
+
+      let response;
+      try {
+        const requestOptions = { ...(options || {}) };
+        requestOptions.headers = {
+          ...(options?.headers || {}),
+          ...apiKeyHeaders()
+        };
+        response = await fetch(`${API_BASE}${path}`, requestOptions);
+      } catch (err) {
+        throw new Error(networkIssueMessage('API通信'));
+      }
+
+      const rawText = await response.text();
+      let data = {};
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch (err) {
+          const preview = rawText.replace(/\s+/g, ' ').slice(0, 180);
+          throw new Error(`APIがJSON以外を返しました (${response.status})。${preview}`);
+        }
+      }
+
+      if (!response.ok) {
+          const error = new Error(data.error || `APIエラー (${response.status})`);
+          error.status = response.status;
+          error.retryable = !!data.retryable || response.status === 503;
+          lastError = error;
+          if (attempt < retryDelays.length && isRetryableApiError(error)) {
+            continue;
+          }
+          throw error;
+      }
+
+      return data;
+      }
+
+      throw lastError || new Error('APIエラー');
+    }
+
+    async function translateText(text) {
+      if (!translateMode || !text.trim()) return text;
+      const data = await apiFetch('/api/translate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ text, provider: summaryProvider, model: summaryModel })
+      }, {
+        retryDelays: [15000, 30000, 60000]
+      });
+      return (data.text || '').trim() || text;
+    }
+
+    async function fetchRealtimeToken() {
+      const data = await apiFetch(`/api/realtime/token?audio_language=${encodeURIComponent(translateMode ? 'en' : 'ja')}`, { method: 'POST' });
+      const token = data.value || data.client_secret?.value;
+      if (!token) {
+        throw new Error('Realtime token を取得できませんでした。');
+      }
+      return token;
+    }
+
+    function sendRealtimeEvent(event) {
+      const payload = JSON.stringify(event);
+      if (realtimeWs && realtimeWs.readyState === WebSocket.OPEN) {
+        realtimeWs.send(payload);
+        return true;
+      }
+      if (realtimeDc && realtimeDc.readyState === 'open') {
+        realtimeDc.send(payload);
+        return true;
+      }
+      return false;
+    }
+
+    async function refreshPendingCount() {
+      try {
+        const data = await apiFetch('/api/pending', { method: 'GET' });
+        pendingCount = Number(data.count || 0);
+        render();
+      } catch (err) {
+        console.warn('pending count failed', err);
+      }
+    }
+
+    async function transcribeBlob(blob, filename) {
+      const fd = new FormData();
+      fd.append('audio', blob, filename);
+      fd.append('speaker_separation', speakerSeparated ? '1' : '0');
+      fd.append('provider', sttProvider);
+      fd.append('model', sttModel);
+      fd.append('audio_language', translateMode ? 'en' : 'ja');
+      fd.append('translate', translateMode ? '1' : '0');
+
+      const data = await apiFetch('/api/transcribe', {
+        method: 'POST',
+        body: fd
+      }, {
+        retryDelays: [15000, 30000, 60000]
+      });
+
+      if (data.pending) {
+        pendingCount = Number(data.pending_count || pendingCount + 1);
+        appStatus.textContent = data.error
+          ? `${data.error} 未処理に保存: ${pendingCount}件`
+          : '未処理に保存: ' + pendingCount + '件';
+        render();
+        return '';
+      }
+
+      return (data.text || '').trim();
+    }
+
+    async function summarizeTranscript(expectedToken = contentToken, options = {}) {
+      const replace = !!options.replace;
+      const summaryOnly = !!options.summaryOnly;
+      const sourceStart = replace ? 0 : summarizedTextLength;
+      const sourceEnd = transcript.length;
+      const text = replace ? transcript.trim() : transcript.slice(sourceStart, sourceEnd).trim();
+      if (!text) return;
+      if (summaryInFlight) {
+        pendingSummarize = true;
+        return;
+      }
+
+      pendingSummarize = false;
+      summaryInFlight = true;
+      appStatus.textContent = replace ? '全文を再要約中' : '要約作成中';
+      render();
+
+      try {
+        const sdata = await apiFetch('/api/summarize', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            text,
+            context: contextNote,
+            provider: summaryProvider,
+            model: summaryModel
+          })
+        }, {
+          retryDelays: [15000, 30000, 60000]
+        });
+
+        if (expectedToken !== contentToken) return;
+
+        const correctedText = (sdata.corrected_text || '').trim();
+        let summarizedEnd = sourceEnd;
+        if (correctedText && correctedText !== text.trim()) {
+          if (replace) {
+            transcript = correctedText;
+            summarizedEnd = transcript.length;
+          } else {
+            const prefix = transcript.slice(0, sourceStart).trimEnd();
+            const suffix = transcript.slice(sourceEnd).trimStart();
+            transcript = [prefix, correctedText, suffix].filter(Boolean).join('\n\n');
+            summarizedEnd = (prefix ? prefix.length + 2 : 0) + correctedText.length;
+          }
+        }
+
+        const label = `【${new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}】`;
+        if (replace) {
+          summary = `${label}\n${(sdata.summary || '').trim()}`.trim();
+          if (!summaryOnly) {
+            keypoints = `${label}\n${formatImportant(sdata)}`.trim();
+          }
+        } else {
+          summary = appendBlock(summary, `${label}\n${(sdata.summary || '').trim()}`);
+          keypoints = appendBlock(keypoints, `${label}\n${formatImportant(sdata)}`);
+        }
+        summarizedTextLength = Math.min(transcript.length, summarizedEnd);
+        backupCurrentContent();
+        logSnapshot(replace ? 'resummary' : 'summary', { summarizedText: text });
+      } finally {
+        summaryInFlight = false;
+        if (!replace && pendingSummarize && expectedToken === contentToken && transcript.slice(summarizedTextLength).trim()) {
+          window.setTimeout(() => summarizeTranscript(contentToken).then(() => render()).catch((err) => {
+            console.error(err);
+            appStatus.textContent = `要約エラー: ${err.message}`;
+            render();
+          }), 0);
+        }
+      }
+    }
+
+    async function resummarizeAll() {
+      if (!transcript.trim()) return;
+      try {
+        await summarizeTranscript(contentToken, { replace: true, summaryOnly: true });
+        appStatus.textContent = '再要約しました';
+        render();
+      } catch (err) {
+        console.error(err);
+        appStatus.textContent = `再要約エラー: ${err.message}`;
+        alert(err.message);
+        render();
+      }
+    }
+
+    function maybeSummarizeLive() {
+      const enoughNewText = transcribedSegmentCount - summarizedSegmentCount >= SUMMARY_EVERY_SEGMENTS;
+      const enoughTime = Date.now() - lastSummaryAt >= SUMMARY_MIN_INTERVAL_MS;
+      const newText = transcript.slice(summarizedTextLength).trim();
+      const enoughText = newText.length >= SUMMARY_MIN_NEW_CHARS || (!isRecording && !!newText);
+      if (!enoughNewText || !enoughTime || !enoughText || !transcript.trim()) return;
+
+      summarizedSegmentCount = transcribedSegmentCount;
+      lastSummaryAt = Date.now();
+      summarizeTranscript(contentToken)
+        .then(() => render())
+        .catch((err) => {
+          console.error(err);
+          appStatus.textContent = `要約エラー: ${err.message}`;
+          render();
+        });
+    }
+
+    function schedulePastedTextSummary() {
+      if (pasteSummaryTimer) {
+        clearTimeout(pasteSummaryTimer);
+      }
+      pasteSummaryTimer = window.setTimeout(() => {
+        pasteSummaryTimer = null;
+        if (!transcript.trim()) return;
+        resummarizeAll();
+      }, 800);
+    }
+
+    function syncTranscriptFromEditor() {
+      let text = transcriptBody.innerText.replace(/\u00a0/g, ' ').trim();
+      if (text === '（なし）') text = '';
+
+      contentToken += 1;
+      transcript = text;
+      summary = '';
+      keypoints = '';
+      summarizedTextLength = 0;
+      transcribedSegmentCount = text ? 1 : 0;
+      summarizedSegmentCount = 0;
+      pendingSummarize = !!text;
+      backupCurrentContent();
+      logSnapshot('manual-text', { chunkText: text });
+      appStatus.textContent = text ? '貼り付け文を要約待ち' : '文字欄を空にしました';
+      schedulePastedTextSummary();
+    }
+
+    async function processRecordingQueue() {
+      if (processingQueue) return;
+      processingQueue = true;
+      render();
+
+      try {
+        while (recordingQueue.length > 0) {
+          const item = recordingQueue.shift();
+          appStatus.textContent = `チャンク${item.index}を処理中`;
+          render();
+
+          let text = '';
+          try {
+            text = await transcribeBlob(item.blob, item.filename);
+          } catch (err) {
+            console.error(err);
+            pendingCount += 1;
+            appStatus.textContent = `未処理に保存: ${item.index}`;
+            refreshPendingCount();
+            render();
+            continue;
+          }
+          if (item.token !== contentToken) continue;
+
+          if (text) {
+            let translated = text;
+            if (translateMode) {
+              try {
+                translated = await translateText(text);
+              } catch (e) {
+                console.warn('translate error', e);
+              }
+              transcriptEnglish = transcriptEnglish ? `${transcriptEnglish}\n${text}` : text;
+              appendTranslationPair(text, translated);
+            }
+            transcript = transcript ? `${transcript}\n${translated}` : translated;
+            transcribedSegmentCount += 1;
+            backupCurrentContent();
+            logSnapshot('transcribe', {
+              chunkIndex: item.index,
+              chunkFilename: item.filename,
+              chunkText: translated,
+              originalText: translateMode ? text : ''
+            });
+            pendingSummarize = true;
+            render();
+
+            const enoughNewText = transcribedSegmentCount - summarizedSegmentCount >= SUMMARY_EVERY_SEGMENTS;
+            const enoughTime = Date.now() - lastSummaryAt >= SUMMARY_MIN_INTERVAL_MS;
+            const shouldSummarizeNow = !isRecording || (enoughNewText && enoughTime);
+            if (shouldSummarizeNow) {
+              await summarizeTranscript(item.token);
+              summarizedSegmentCount = transcribedSegmentCount;
+              lastSummaryAt = Date.now();
+            }
+          }
+        }
+
+        if (pendingSummarize && !isRecording) {
+          await summarizeTranscript(contentToken);
+          summarizedSegmentCount = transcribedSegmentCount;
+          lastSummaryAt = Date.now();
+        }
+
+        appStatus.textContent = isRecording ? '録音中' : '録音停止';
+      } catch (err) {
+        console.error(err);
+        isRecording = false;
+        isStopping = false;
+        recordingQueue = [];
+        pendingSummarize = false;
+        stopBrowserSpeechRecognition(false);
+        if (segmentTimer) {
+          clearTimeout(segmentTimer);
+          segmentTimer = null;
+        }
+        stopPcmCapture(false);
+        stopCurrentSegment();
+        mediaStream?.getTracks().forEach((track) => track.stop());
+        mediaStream = null;
+        appStatus.textContent = `エラー: ${err.message}`;
+        alert(err.message);
+      } finally {
+        processingQueue = false;
+        render();
+      }
+    }
+
+    async function retryPendingChunks() {
+      if (pendingCount === 0 || processingQueue) return;
+      processingQueue = true;
+      appStatus.textContent = '未処理を再処理中';
+      render();
+
+      try {
+        const data = await apiFetch('/api/pending/retry', { method: 'POST' }, {
+          retryDelays: [15000, 30000, 60000]
+        });
+        const items = data.retried || [];
+        items.forEach((item) => {
+          const text = (item.text || '').trim();
+          if (!text) return;
+          transcript = transcript ? `${transcript}\n${text}` : text;
+          transcribedSegmentCount += 1;
+        });
+        pendingCount = Number(data.count || 0);
+        if (items.length > 0) {
+          pendingSummarize = true;
+          backupCurrentContent();
+          logSnapshot('retry-pending', { retried: items.length });
+          await summarizeTranscript(contentToken);
+        }
+        appStatus.textContent = `再処理完了: ${items.length}件`;
+      } catch (err) {
+        console.error(err);
+        appStatus.textContent = `再処理エラー: ${err.message}`;
+        alert(err.message);
+      } finally {
+        processingQueue = false;
+        refreshPendingCount();
+        render();
+      }
+    }
+
+    function getSpeechRecognitionClass() {
+      return window.SpeechRecognition || window.webkitSpeechRecognition;
+    }
+
+    function canUseBrowserSpeechRecognition() {
+      return USE_BROWSER_SPEECH_PREVIEW && !!getSpeechRecognitionClass();
+    }
+
+    function appendLiveTranscript(text, original) {
+      const clean = (text || '').trim();
+      if (!clean) return;
+
+      if (translateMode && original) {
+        const cleanOriginal = original.trim();
+        transcriptEnglish = transcriptEnglish ? `${transcriptEnglish}\n${cleanOriginal}` : cleanOriginal;
+        transcript = transcript ? `${transcript}\n${clean}` : clean;
+        appendTranslationPair(cleanOriginal, clean);
+      } else {
+        transcript = transcript ? `${transcript}\n${clean}` : clean;
+      }
+      liveInterimText = '';
+      transcribedSegmentCount += 1;
+      pendingSummarize = true;
+      backupCurrentContent();
+      logSnapshot('browser-transcribe', { chunkText: clean, original: original || '' });
+      render();
+      maybeSummarizeLive();
+    }
+
+    function floatToPcm16Base64(samples, inputRate, outputRate = 24000) {
+      const ratio = inputRate / outputRate;
+      const outputLength = Math.max(1, Math.floor(samples.length / ratio));
+      const bytes = new Uint8Array(outputLength * 2);
+      const view = new DataView(bytes.buffer);
+
+      for (let i = 0; i < outputLength; i += 1) {
+        const start = Math.floor(i * ratio);
+        const end = Math.min(samples.length, Math.floor((i + 1) * ratio));
+        let sum = 0;
+        let count = 0;
+        for (let j = start; j < end; j += 1) {
+          sum += samples[j];
+          count += 1;
+        }
+        const sample = Math.max(-1, Math.min(1, count ? sum / count : samples[start] || 0));
+        view.setInt16(i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+      }
+
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    async function startRealtimePcmCapture(stream) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        throw new Error('このブラウザではRealtime PCM録音を使用できません。');
+      }
+
+      realtimeAudioContext = new AudioContextClass();
+      await realtimeAudioContext.resume();
+      const inputRate = realtimeAudioContext.sampleRate || 48000;
+      realtimeAudioSource = realtimeAudioContext.createMediaStreamSource(stream);
+      realtimeAudioProcessor = realtimeAudioContext.createScriptProcessor(4096, 1, 1);
+
+      realtimeAudioProcessor.onaudioprocess = (event) => {
+        if (!isRecording) return;
+        const input = event.inputBuffer.getChannelData(0);
+        const audio = floatToPcm16Base64(input, inputRate, 24000);
+        sendRealtimeEvent({
+          type: 'input_audio_buffer.append',
+          audio
+        });
+      };
+
+      realtimeAudioSource.connect(realtimeAudioProcessor);
+      realtimeAudioProcessor.connect(realtimeAudioContext.destination);
+    }
+
+    function stopRealtimePcmCapture() {
+      if (realtimeAudioProcessor) {
+        realtimeAudioProcessor.disconnect();
+        realtimeAudioProcessor.onaudioprocess = null;
+        realtimeAudioProcessor = null;
+      }
+      if (realtimeAudioSource) {
+        realtimeAudioSource.disconnect();
+        realtimeAudioSource = null;
+      }
+      if (realtimeAudioContext) {
+        realtimeAudioContext.close().catch((e) => console.warn(e));
+        realtimeAudioContext = null;
+      }
+    }
+
+    async function regenerateKeypoints() {
+      if (!transcript.trim() || summaryInFlight) return;
+      summaryInFlight = true;
+      appStatus.textContent = '重要を作り直し中';
+      render();
+
+      try {
+        const sdata = await apiFetch('/api/summarize', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            text: transcript.trim(),
+            context: contextNote,
+            provider: summaryProvider,
+            model: summaryModel
+          })
+        }, {
+          retryDelays: [15000, 30000, 60000]
+        });
+        const label = `【${new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}】`;
+        keypoints = `${label}\n${formatImportant(sdata)}`.trim();
+        backupCurrentContent();
+        logSnapshot('rekeypoints', { summarizedText: transcript.trim() });
+        appStatus.textContent = '重要を作り直しました';
+      } catch (err) {
+        console.error(err);
+        appStatus.textContent = `再重要エラー: ${err.message}`;
+        alert(err.message);
+      } finally {
+        summaryInFlight = false;
+        render();
+      }
+    }
+
+    function sendRealtimeCommit() {
+      if (!isRecording) return;
+      sendRealtimeEvent({ type: 'input_audio_buffer.commit' });
+    }
+
+    function startRealtimeCommitTimer() {
+      if (realtimeCommitTimer) {
+        clearInterval(realtimeCommitTimer);
+      }
+      realtimeCommitTimer = window.setInterval(() => {
+        try {
+          sendRealtimeCommit();
+        } catch (err) {
+          console.warn('Realtime commit failed', err);
+        }
+      }, operationMode === 'liveChunk' ? REALTIME_COMMIT_MS : Math.max(10 * 1000, chunkMs));
+    }
+
+    function stopRealtimeCommitTimer() {
+      if (realtimeCommitTimer) {
+        clearInterval(realtimeCommitTimer);
+        realtimeCommitTimer = null;
+      }
+    }
+
+    function cleanupRealtimeHandles() {
+      stopRealtimeCommitTimer();
+      stopRealtimePcmCapture();
+      realtimeDc?.close();
+      realtimeDc = null;
+      realtimePc?.close();
+      realtimePc = null;
+      realtimeWs?.close();
+      realtimeWs = null;
+      realtimeStream?.getTracks().forEach((track) => track.stop());
+      realtimeStream = null;
+      liveInterimText = '';
+    }
+
+    function resetRealtimeBuffers() {
+      pendingTranslationOriginal = '';
+      liveInterimText = '';
+      realtimeEventCount = 0;
+      realtimeStartedAt = 0;
+      realtimeIgnoreUntil = 0;
+    }
+
+    function isTinyRealtimeFragment(text) {
+      const clean = (text || '').trim();
+      if (!clean) return true;
+      if (clean.length >= 12) return false;
+      return !/[.!?。！？]$/.test(clean);
+    }
+
+    function markRealtimeInterrupted(message = 'マイクが中断されました。開始で再接続してください。') {
+      if (!(isRecording || realtimeWs || realtimeStream || realtimeAudioContext)) return;
+      cleanupRealtimeHandles();
+      resetRealtimeBuffers();
+      isRecording = false;
+      isStopping = false;
+      realtimeInterrupted = true;
+      archiveEndedAt = new Date().toISOString();
+      saveArchive().catch((err) => console.warn('archive interrupted save failed', err));
+      appStatus.textContent = message;
+      render();
+    }
+
+    function handleRealtimeEvent(event) {
+      realtimeEventCount += 1;
+      console.debug('Realtime event', event.type, event);
+
+      if (event.type === 'conversation.item.input_audio_transcription.delta') {
+        liveInterimText = (event.delta || '').trim();
+        appStatus.textContent = 'Realtime Whisper 文字起こし中';
+        render();
+        return;
+      }
+
+      if (event.type === 'conversation.item.input_audio_transcription.completed') {
+        const clean = (event.transcript || '').trim();
+        liveInterimText = '';
+        if (Date.now() < realtimeIgnoreUntil && isTinyRealtimeFragment(clean)) {
+          render();
+          return;
+        }
+        if (clean) {
+          if (translateMode) {
+            (async () => {
+              try {
+                await bufferAndTranslateRealtimeSegment(clean);
+              } catch (e) {
+                console.warn('realtime translate failed', e);
+                appendLiveTranscript(clean);
+              }
+            })();
+          } else {
+            appendLiveTranscript(clean);
+          }
+        } else {
+          render();
+        }
+        return;
+      }
+
+      if (event.type === 'input_audio_buffer.speech_started') {
+        appStatus.textContent = 'Realtime Whisper 音声検出中';
+        render();
+        return;
+      }
+
+      if (event.type === 'input_audio_buffer.committed') {
+        appStatus.textContent = 'Realtime Whisper 解析中';
+        render();
+        return;
+      }
+
+      if (event.type === 'conversation.item.input_audio_transcription.failed') {
+        appStatus.textContent = `Realtime文字起こし失敗: ${event.error?.message || '不明なエラー'}`;
+        render();
+        return;
+      }
+
+      if (event.type === 'error') {
+        const message = event.error?.message || event.message || '不明なエラー';
+        if (message.includes('buffer too small') || message.includes('buffer is empty')) {
+          return;
+        }
+        appStatus.textContent = `Realtimeエラー: ${message}`;
+        render();
+      }
+    }
+
+    async function startRealtimeTranscription() {
+      if (!navigator.mediaDevices?.getUserMedia || !window.WebSocket) {
+        alert('このブラウザではRealtime録音を使用できません。');
+        return;
+      }
+
+      try {
+        backupCurrentContent();
+        startNewArchive();
+        appStatus.textContent = 'Realtime token を取得中';
+        render();
+        const ephemeralKey = await fetchRealtimeToken();
+
+        appStatus.textContent = 'マイク許可を待っています';
+        render();
+        realtimeStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+
+        appStatus.textContent = 'Realtime WebSocket 接続中';
+        render();
+        realtimeWs = new WebSocket(
+          'wss://api.openai.com/v1/realtime',
+          [
+            'realtime',
+            `openai-insecure-api-key.${ephemeralKey}`
+          ]
+        );
+        realtimeWs.addEventListener('message', (e) => {
+          try {
+            handleRealtimeEvent(JSON.parse(e.data));
+          } catch (err) {
+            console.warn('Realtime event parse failed', err);
+          }
+        });
+        realtimeWs.addEventListener('close', (event) => {
+          if (isRecording) {
+            const reason = event.reason ? `: ${event.reason}` : '';
+            markRealtimeInterrupted(`${networkIssueMessage('Realtime接続')} 開始で再接続してください (${event.code}${reason})`);
+          }
+        });
+        await new Promise((resolve, reject) => {
+          realtimeWs.addEventListener('open', resolve, { once: true });
+          realtimeWs.addEventListener('error', () => reject(new Error(networkIssueMessage('Realtime WebSocket接続'))), { once: true });
+        });
+
+        isRecording = true;
+        isStopping = false;
+        realtimeInterrupted = false;
+        setSelectedPanels(['transcript'], 'custom');
+        contentToken += 1;
+        transcribedSegmentCount = 0;
+        summarizedSegmentCount = 0;
+        lastSummaryAt = 0;
+        resetRealtimeBuffers();
+        realtimeStartedAt = Date.now();
+        realtimeIgnoreUntil = realtimeStartedAt + 2500;
+        liveInterimText = '';
+        appStatus.textContent = 'Realtime Whisper 録音中';
+        sendRealtimeEvent({
+          type: 'session.update',
+          session: {
+            type: 'transcription',
+            audio: {
+              input: {
+                format: { type: 'audio/pcm', rate: 24000 },
+                transcription: {
+                  model: 'gpt-realtime-whisper',
+                  language: translateMode ? 'en' : 'ja'
+                },
+                turn_detection: null
+              }
+            }
+          }
+        });
+        await startRealtimePcmCapture(realtimeStream);
+        startRealtimeCommitTimer();
+        logSnapshot('realtime-start');
+        render();
+      } catch (err) {
+        console.error(err);
+        stopRealtimeTranscription(false);
+        let message = err.message || String(err);
+        if (message.includes('OPENAI_API_KEY')) {
+          message = 'OPENAI_API_KEY が未設定です。B Realtime は OpenAI APIキーが必要です。';
+        } else if (message.includes('Permission') || message.includes('NotAllowed')) {
+          message = 'マイク権限が拒否されています。Chromeのサイト設定でマイクを許可してください。';
+        }
+        appStatus.textContent = `Realtime開始エラー: ${message}`;
+        render();
+        alert(message);
+      }
+    }
+
+    function stopRealtimeTranscription(shouldSummarize = true) {
+      const pendingOriginalAtStop = pendingTranslationOriginal.trim();
+      pendingTranslationOriginal = '';
+      if (translateMode && pendingOriginalAtStop) {
+        translateText(pendingOriginalAtStop)
+          .then((translated) => appendTranslatedSegment(pendingOriginalAtStop, translated))
+          .catch((err) => console.warn('final realtime translate failed', err));
+      }
+      try {
+        sendRealtimeCommit();
+      } catch (err) {
+        console.warn('Realtime final commit failed', err);
+      }
+      cleanupRealtimeHandles();
+      resetRealtimeBuffers();
+      isRecording = false;
+      isStopping = false;
+      realtimeInterrupted = false;
+      archiveEndedAt = new Date().toISOString();
+      saveArchive()
+        .then(() => autoExtractReferenceContext('realtime-stop'))
+        .catch((err) => console.warn('archive final save failed', err));
+
+      if (shouldSummarize && pendingSummarize && transcript.trim()) {
+        summarizeTranscript(contentToken)
+          .then(() => render())
+          .catch((err) => {
+            console.error(err);
+            appStatus.textContent = `要約エラー: ${err.message}`;
+            render();
+          });
+      }
+    }
+
+    function startBrowserSpeechRecognition() {
+      const Recognition = getSpeechRecognitionClass();
+      if (!Recognition) return false;
+
+      browserRecognition = new Recognition();
+      browserRecognition.lang = translateMode ? 'en-US' : 'ja-JP';
+      browserRecognition.continuous = true;
+      browserRecognition.interimResults = true;
+      browserSpeechActive = true;
+
+      browserRecognition.onresult = (event) => {
+        let finalText = '';
+        let interimText = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const text = event.results[i][0]?.transcript || '';
+          if (event.results[i].isFinal) {
+            finalText += text;
+          } else {
+            interimText += text;
+          }
+        }
+
+        if (finalText.trim()) {
+          appendLiveTranscript(finalText);
+        }
+        liveInterimText = interimText.trim();
+        render();
+      };
+
+      browserRecognition.onerror = (event) => {
+        console.warn(event.error);
+        liveInterimText = '';
+        if (event.error !== 'no-speech') {
+          appStatus.textContent = event.error === 'network'
+            ? networkIssueMessage('ブラウザ音声認識')
+            : `音声認識エラー: ${event.error}`;
+        }
+        render();
+      };
+
+      browserRecognition.onend = () => {
+        if (isRecording && browserSpeechActive) {
+          try {
+            browserRecognition.start();
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+      };
+
+      browserRecognition.start();
+      return true;
+    }
+
+    function stopBrowserSpeechRecognition(shouldSummarize = true) {
+      browserSpeechActive = false;
+      liveInterimText = '';
+
+      if (browserRecognition) {
+        browserRecognition.onend = null;
+        try {
+          browserRecognition.stop();
+        } catch (e) {
+          console.warn(e);
+        }
+        browserRecognition = null;
+      }
+
+      if (shouldSummarize && pendingSummarize && transcript.trim()) {
+        summarizeTranscript(contentToken)
+          .then(() => render())
+          .catch((err) => {
+            console.error(err);
+            appStatus.textContent = `要約エラー: ${err.message}`;
+            render();
+          });
+      }
+    }
+
+    function writeAscii(view, offset, text) {
+      for (let i = 0; i < text.length; i += 1) {
+        view.setUint8(offset + i, text.charCodeAt(i));
+      }
+    }
+
+    function encodeWav(chunks, sampleRate) {
+      const sampleCount = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+      const buffer = new ArrayBuffer(44 + sampleCount * 2);
+      const view = new DataView(buffer);
+
+      writeAscii(view, 0, 'RIFF');
+      view.setUint32(4, 36 + sampleCount * 2, true);
+      writeAscii(view, 8, 'WAVE');
+      writeAscii(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeAscii(view, 36, 'data');
+      view.setUint32(40, sampleCount * 2, true);
+
+      let offset = 44;
+      for (const chunk of chunks) {
+        for (let i = 0; i < chunk.length; i += 1) {
+          const sample = Math.max(-1, Math.min(1, chunk[i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+          offset += 2;
+        }
+      }
+
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    function flushPcmSegment(force = false) {
+      const sampleCount = pcmChunks.reduce((sum, chunk) => sum + chunk.length, 0);
+      if (!sampleCount) return;
+      if (!force && sampleCount < pcmSampleRate) return;
+
+      const blob = encodeWav(pcmChunks, pcmSampleRate);
+      pcmChunks = [];
+      queueRecordingSegment(blob, recordingToken);
+    }
+
+    function resetPcmFlushTimer() {
+      if (pcmFlushTimer) {
+        clearInterval(pcmFlushTimer);
+      }
+      pcmFlushTimer = window.setInterval(() => {
+        flushPcmSegment(false);
+      }, chunkMs);
+    }
+
+    async function startPcmCapture(stream) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        throw new Error('このブラウザではWAV録音を使用できません。');
+      }
+
+      audioContext = new AudioContextClass();
+      pcmSampleRate = audioContext.sampleRate || 48000;
+      pcmChunks = [];
+
+      audioSource = audioContext.createMediaStreamSource(stream);
+      audioProcessor = audioContext.createScriptProcessor(4096, 1, 1);
+      audioProcessor.onaudioprocess = (event) => {
+        if (!isRecording) return;
+        const input = event.inputBuffer.getChannelData(0);
+        pcmChunks.push(new Float32Array(input));
+      };
+
+      audioSource.connect(audioProcessor);
+      audioProcessor.connect(audioContext.destination);
+
+      resetPcmFlushTimer();
+    }
+
+    function stopPcmCapture(shouldFlush = true) {
+      if (pcmFlushTimer) {
+        clearInterval(pcmFlushTimer);
+        pcmFlushTimer = null;
+      }
+
+      if (shouldFlush) {
+        flushPcmSegment(true);
+      } else {
+        pcmChunks = [];
+      }
+
+      if (audioProcessor) {
+        audioProcessor.disconnect();
+        audioProcessor.onaudioprocess = null;
+        audioProcessor = null;
+      }
+      if (audioSource) {
+        audioSource.disconnect();
+        audioSource = null;
+      }
+      if (audioContext) {
+        audioContext.close().catch((e) => console.warn(e));
+        audioContext = null;
+      }
+    }
+
+    function queueRecordingSegment(blob, token) {
+      if (!blob || blob.size < 2048 || token !== contentToken) return;
+
+      recordingChunkCount += 1;
+      const type = blob.type || recordingMimeType || 'audio/wav';
+      const ext = extensionFromMimeType(type);
+      recordingQueue.push({
+        blob,
+        filename: `seminotes-recording-${Date.now()}-${recordingChunkCount}.${ext}`,
+        index: recordingChunkCount,
+        token
+      });
+      processRecordingQueue();
+    }
+
+    function stopCurrentSegment() {
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') return;
+      try {
+        mediaRecorder.requestData();
+      } catch (e) {
+        console.warn(e);
+      }
+      mediaRecorder.stop();
+    }
+
+    function startRecordingSegment() {
+      if (!isRecording || !mediaStream) return;
+
+      segmentChunks = [];
+      mediaRecorder = new MediaRecorder(
+        mediaStream,
+        recordingMimeType ? { mimeType: recordingMimeType } : undefined
+      );
+      const token = recordingToken;
+
+      mediaRecorder.addEventListener('dataavailable', (event) => {
+        if (event.data && event.data.size > 0) {
+          segmentChunks.push(event.data);
+        }
+      });
+
+      mediaRecorder.addEventListener('stop', () => {
+        const type = mediaRecorder?.mimeType || recordingMimeType || 'audio/webm';
+        const blob = new Blob(segmentChunks, { type });
+        mediaRecorder = null;
+        segmentChunks = [];
+        queueRecordingSegment(blob, token);
+
+        if (isRecording && token === contentToken) {
+          startRecordingSegment();
+        } else {
+          isStopping = false;
+          mediaStream?.getTracks().forEach((track) => track.stop());
+          mediaStream = null;
+          render();
+        }
+      });
+
+      mediaRecorder.start();
+      segmentTimer = window.setTimeout(() => {
+        segmentTimer = null;
+        stopCurrentSegment();
+      }, chunkMs);
+    }
+
+    function applyChunkChange() {
+      appStatus.textContent = isRecording
+        ? `${formatChunkLabel()}ごとに録音中`
+        : appStatus.textContent;
+
+      if (isRecording && pcmFlushTimer) {
+        resetPcmFlushTimer();
+      }
+
+      if (isRecording && segmentTimer) {
+        clearTimeout(segmentTimer);
+        segmentTimer = window.setTimeout(() => {
+          segmentTimer = null;
+          stopCurrentSegment();
+        }, chunkMs);
+      }
+    }
+
+    async function startRecording() {
+      setOperationMode('liveChunk');
+      if (realtimeInterrupted) {
+        cleanupRealtimeHandles();
+        resetRealtimeBuffers();
+        realtimeInterrupted = false;
+        appStatus.textContent = 'マイクを再初期化中';
+        render();
+        await wait(1200);
+      }
+      chunkMs = REALTIME_COMMIT_MS;
+      await startRealtimeTranscription();
+      return;
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        alert('このブラウザでは録音機能を使用できません。');
+        return;
+      }
+
+      try {
+        backupCurrentContent();
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordingMimeType = getSupportedAudioType();
+
+        isRecording = true;
+        isStopping = false;
+        recordingChunkCount = 0;
+        transcribedSegmentCount = 0;
+        summarizedSegmentCount = 0;
+        lastSummaryAt = 0;
+        recordingQueue = [];
+        contentToken += 1;
+        recordingToken = contentToken;
+        liveInterimText = '';
+        appStatus.textContent = `${formatChunkLabel()}ごとに録音中`;
+        render();
+        logSnapshot('start');
+
+        startRecordingSegment();
+      } catch (err) {
+        console.error(err);
+        isRecording = false;
+        isStopping = false;
+        if (segmentTimer) {
+          clearTimeout(segmentTimer);
+          segmentTimer = null;
+        }
+        stopBrowserSpeechRecognition(false);
+        stopPcmCapture(false);
+        mediaStream?.getTracks().forEach((track) => track.stop());
+        mediaStream = null;
+        mediaRecorder = null;
+        appStatus.textContent = `エラー: ${err.message}`;
+        render();
+        alert(err.message);
+      }
+    }
+
+    function stopRecording() {
+      if (realtimePc || realtimeStream || realtimeDc || realtimeWs) {
+        isStopping = true;
+        appStatus.textContent = 'Realtime停止中';
+        render();
+        stopRealtimeTranscription(true);
+        appStatus.textContent = 'Realtime停止';
+        render();
+        return;
+      }
+
+      if (!isRecording && !audioContext && (!mediaRecorder || mediaRecorder.state === 'inactive')) return;
+      isStopping = true;
+      isRecording = false;
+      appStatus.textContent = '録音停止中';
+      render();
+      if (segmentTimer) {
+        clearTimeout(segmentTimer);
+        segmentTimer = null;
+      }
+      stopBrowserSpeechRecognition(true);
+      stopPcmCapture(true);
+      stopCurrentSegment();
+      mediaStream?.getTracks().forEach((track) => track.stop());
+      mediaStream = null;
+    }
+
+    document.getElementById('loadBtn').addEventListener('click', () => {
+      setOperationMode('postprocess');
+      fileInput.click();
+    });
+
+    function isTextFile(file) {
+      const name = (file.name || '').toLowerCase();
+      return file.type.startsWith('text/') || name.endsWith('.txt') || name.endsWith('.md');
+    }
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      backupCurrentContent();
+      startNewArchive();
+
+      contentToken += 1;
+      summarizedTextLength = 0;
+      transcript = '';
+      transcriptEnglish = '';
+      translationPairs = [];
+      pendingTranslationOriginal = '';
+      archiveId = '';
+      archiveName = '';
+      archiveStartedAt = '';
+      archiveEndedAt = '';
+      summary = '';
+      keypoints = '';
+      appStatus.textContent = `文字起こし中: ${file.name}`;
+      render();
+
+      try {
+        if (isTextFile(file)) {
+          transcript = (await file.text()).trim();
+          logSnapshot('file-text', {
+            chunkFilename: file.name,
+            chunkText: transcript
+          });
+          if (translateMode && transcript.trim()) {
+            try {
+              const original = transcript;
+              const translated = await translateText(original);
+              transcriptEnglish = original;
+              translationPairs = [{ original, translated }];
+              transcript = translated;
+            } catch (e) {
+              console.warn('file translate failed', e);
+            }
+          }
+        } else {
+          transcript = await transcribeBlob(file, file.name);
+          logSnapshot('file-transcribe', {
+            chunkFilename: file.name,
+            chunkText: transcript
+          });
+          if (translateMode && transcript.trim()) {
+            try {
+              const original = transcript;
+              const translated = await translateText(original);
+              transcriptEnglish = original;
+              translationPairs = [{ original, translated }];
+              transcript = translated;
+            } catch (e) {
+              console.warn('file translate failed', e);
+            }
+          }
+        }
+        render();
+        backupCurrentContent();
+
+        await summarizeTranscript(contentToken);
+        render();
+        backupCurrentContent();
+        archiveEndedAt = new Date().toISOString();
+        saveArchive().catch((err) => console.warn('archive file save failed', err));
+        appStatus.textContent = '完了';
+      } catch (err) {
+        console.error(err);
+        appStatus.textContent = `エラー: ${err.message}`;
+        alert(err.message);
+      } finally {
+        fileInput.value = '';
+      }
+    });
+
+    startBtn.addEventListener('click', () => {
+      if (isRecording || isStopping) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    });
+    transcriptBody.addEventListener('input', syncTranscriptFromEditor);
+
+    function startPanelResize(event) {
+      const splitter = event.currentTarget;
+      const upper = splitter.dataset.upper;
+      const lower = splitter.dataset.lower;
+      if (!upper || !lower) return;
+
+      const startY = event.clientY;
+      const startUpper = panelWeights[upper];
+      const startLower = panelWeights[lower];
+      const total = startUpper + startLower;
+      const usableHeight = Math.max(1, workspace.clientHeight - 2 * parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')));
+
+      splitter.classList.add('dragging');
+      splitter.setPointerCapture(event.pointerId);
+
+      function onMove(moveEvent) {
+        const delta = (moveEvent.clientY - startY) / usableHeight * (panelWeights.transcript + panelWeights.summary + panelWeights.key);
+        const nextUpper = Math.min(total - 0.3, Math.max(0.3, startUpper + delta));
+        panelWeights[upper] = nextUpper;
+        panelWeights[lower] = total - nextUpper;
+        applyViewMode();
+      }
+
+      function onEnd(endEvent) {
+        splitter.classList.remove('dragging');
+        splitter.releasePointerCapture(endEvent.pointerId);
+        splitter.removeEventListener('pointermove', onMove);
+        splitter.removeEventListener('pointerup', onEnd);
+        splitter.removeEventListener('pointercancel', onEnd);
+        saveUiState();
+      }
+
+      splitter.addEventListener('pointermove', onMove);
+      splitter.addEventListener('pointerup', onEnd);
+      splitter.addEventListener('pointercancel', onEnd);
+    }
+
+    splitterTranscriptSummary.addEventListener('pointerdown', startPanelResize);
+    splitterSummaryKey.addEventListener('pointerdown', startPanelResize);
+
+    function nextChunkMs() {
+      const index = CHUNK_PRESETS.findIndex((preset) => preset.ms === chunkMs);
+      return CHUNK_PRESETS[(index + 1) % CHUNK_PRESETS.length].ms;
+    }
+
+    function setChunkMs(nextMs) {
+      chunkMs = closestChunkMs(nextMs);
+      applyChunkChange();
+      render();
+    }
+
+    function setOperationMode(nextMode) {
+      operationMode = nextMode === 'liveChunk' ? 'liveChunk' : 'postprocess';
+      if (operationMode === 'liveChunk') {
+        chunkMs = REALTIME_COMMIT_MS;
+        sttProvider = 'openai';
+        sttModel = 'gpt-realtime-whisper';
+        appStatus.textContent = 'Bモード: Realtime Whisperで文字起こしします';
+      } else {
+        if (sttModel === 'gpt-realtime-whisper') {
+          sttModel = FILE_STT_MODELS[sttProvider]?.[0]?.value || FILE_STT_MODELS.openai[0].value;
+        }
+        appStatus.textContent = 'Aモード: 音声/テキストを読込または貼り付けて処理します';
+      }
+      normalizeSttModel();
+      render();
+    }
+
+    chunkBtn.addEventListener('click', () => {
+      setChunkMs(nextChunkMs());
+      if (operationMode === 'liveChunk' && isRecording) {
+        startRealtimeCommitTimer();
+      }
+    });
+
+    postprocessModeBtn.addEventListener('click', () => {
+      if (isRecording) stopRecording();
+      setOperationMode('postprocess');
+    });
+
+    liveChunkModeBtn.addEventListener('click', () => {
+      setOperationMode('liveChunk');
+    });
+
+    speakerBtn.addEventListener('click', () => {
+      if (operationMode === 'liveChunk') return;
+      speakerSeparated = !speakerSeparated;
+      render();
+    });
+
+    toggleOriginalBtn.addEventListener('click', () => {
+      showOriginal = !showOriginal;
+      render();
+    });
+
+    sttProviderSelect.addEventListener('change', (event) => {
+      if (operationMode === 'liveChunk') {
+        sttProvider = 'openai';
+        sttModel = 'gpt-realtime-whisper';
+        render();
+        return;
+      }
+      sttProvider = event.target.value === 'gemini' ? 'gemini' : 'openai';
+      normalizeSttModel();
+      appStatus.textContent = `音声API: ${sttProvider}`;
+      render();
+    });
+
+    sttModelSelect.addEventListener('change', (event) => {
+      if (operationMode === 'liveChunk') {
+        sttModel = 'gpt-realtime-whisper';
+        render();
+        return;
+      }
+      sttModel = event.target.value;
+      appStatus.textContent = `音声モデル: ${sttModel}`;
+      render();
+    });
+
+    summaryProviderSelect.addEventListener('change', (event) => {
+      summaryProvider = ['openai', 'gemini', 'claude'].includes(event.target.value) ? event.target.value : 'openai';
+      normalizeSummaryModel();
+      appStatus.textContent = `要約API: ${summaryProvider}`;
+      render();
+    });
+
+    summaryModelSelect.addEventListener('change', (event) => {
+      summaryModel = event.target.value;
+      appStatus.textContent = `要約モデル: ${summaryModel}`;
+      render();
+    });
+
+    contextInput.addEventListener('input', (event) => {
+      contextNote = event.target.value.trim();
+    });
+
+    contextClearBtn.addEventListener('click', () => {
+      contextNote = '';
+      contextInput.value = '';
+      appStatus.textContent = '状況を消しました';
+      render();
+    });
+
+    costBtn.addEventListener('click', () => {
+      costPanelOpen = !costPanelOpen;
+      if (costPanelOpen) {
+        apiKeysPanelOpen = false;
+        archivePanelOpen = false;
+        dictionaryPanelOpen = false;
+        referenceContextPanelOpen = false;
+        refreshPricingTable(false);
+      }
+      render();
+    });
+
+    apiKeysBtn.addEventListener('click', () => {
+      apiKeysPanelOpen = !apiKeysPanelOpen;
+      if (apiKeysPanelOpen) {
+        costPanelOpen = false;
+        archivePanelOpen = false;
+        dictionaryPanelOpen = false;
+        referenceContextPanelOpen = false;
+      }
+      render();
+    });
+
+    dictionaryBtn.addEventListener('click', () => {
+      dictionaryPanelOpen = !dictionaryPanelOpen;
+      if (dictionaryPanelOpen) {
+        costPanelOpen = false;
+        apiKeysPanelOpen = false;
+        archivePanelOpen = false;
+        referenceContextPanelOpen = false;
+        loadDictionary().catch((err) => {
+          console.warn('dictionary load failed', err);
+          appStatus.textContent = `辞書取得エラー: ${err.message}`;
+          render();
+        });
+      }
+      render();
+    });
+
+    referenceContextBtn.addEventListener('click', () => {
+      referenceContextPanelOpen = !referenceContextPanelOpen;
+      if (referenceContextPanelOpen) {
+        costPanelOpen = false;
+        apiKeysPanelOpen = false;
+        archivePanelOpen = false;
+        dictionaryPanelOpen = false;
+        loadReferenceContext().catch((err) => {
+          console.warn('reference context load failed', err);
+          appStatus.textContent = `参照資料取得エラー: ${err.message}`;
+          render();
+        });
+      }
+      render();
+    });
+
+    archiveBtn.addEventListener('click', () => {
+      archivePanelOpen = !archivePanelOpen;
+      if (archivePanelOpen) {
+        costPanelOpen = false;
+        apiKeysPanelOpen = false;
+        dictionaryPanelOpen = false;
+        referenceContextPanelOpen = false;
+        loadArchives().catch((err) => {
+          console.warn('archive list failed', err);
+          appStatus.textContent = `履歴取得エラー: ${err.message}`;
+          render();
+        });
+      }
+      render();
+    });
+
+    archiveCloseBtn.addEventListener('click', () => {
+      archivePanelOpen = false;
+      render();
+    });
+
+    dictionaryCloseBtn.addEventListener('click', () => {
+      dictionaryPanelOpen = false;
+      render();
+    });
+
+    referenceContextCloseBtn.addEventListener('click', () => {
+      referenceContextPanelOpen = false;
+      render();
+    });
+
+    dictionaryReloadBtn.addEventListener('click', () => {
+      loadDictionary().catch((err) => {
+        console.error(err);
+        appStatus.textContent = `辞書取得エラー: ${err.message}`;
+        render();
+      });
+    });
+
+    referenceContextReloadBtn.addEventListener('click', () => {
+      loadReferenceContext().catch((err) => {
+        console.error(err);
+        appStatus.textContent = `参照資料取得エラー: ${err.message}`;
+        render();
+      });
+    });
+
+    referenceContextProfileSelect.addEventListener('change', (event) => {
+      collectReferenceContextItem();
+      activeReferenceContextId = event.target.value;
+      referenceContextItem = normalizeReferenceContextItem(
+        referenceContextProfiles.find((item) => item.id === activeReferenceContextId) || {}
+      );
+      saveReferenceContextStoreOnly(`参照資料を切り替えました: ${referenceContextItem.title || '名称なし'}`).catch((err) => {
+        console.error(err);
+        appStatus.textContent = `参照資料切替エラー: ${err.message}`;
+        render();
+      });
+      render();
+    });
+
+    referenceContextNewBtn.addEventListener('click', () => {
+      collectReferenceContextItem();
+      const id = `profile-${new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14)}`;
+      const item = normalizeReferenceContextItem({
+        id,
+        enabled: true,
+        title: '新しい参照資料',
+        description: '',
+        terms: [],
+        dictionary_candidates: [],
+        source_text: ''
+      });
+      updateActiveReferenceProfile(item);
+      appStatus.textContent = '新しい参照資料を作成しました';
+      render();
+    });
+
+    referenceContextDeleteBtn.addEventListener('click', () => {
+      if (!activeReferenceContextId) return;
+      const current = referenceContextProfiles.find((item) => item.id === activeReferenceContextId);
+      if (!confirm(`参照資料「${current?.title || activeReferenceContextId}」を削除します。よろしいですか？`)) return;
+      referenceContextProfiles = referenceContextProfiles.filter((item) => item.id !== activeReferenceContextId);
+      activeReferenceContextId = referenceContextProfiles[0]?.id || '';
+      referenceContextItem = normalizeReferenceContextItem(referenceContextProfiles[0] || { enabled: false });
+      saveReferenceContextStoreOnly('参照資料を削除しました').catch((err) => {
+        console.error(err);
+        appStatus.textContent = `参照資料削除エラー: ${err.message}`;
+        render();
+      });
+      render();
+    });
+
+    referenceContextFileBtn.addEventListener('click', () => {
+      referenceContextFileInput.value = '';
+      referenceContextFileInput.click();
+    });
+
+    referenceContextFileInput.addEventListener('change', async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        if (!text.trim()) {
+          appStatus.textContent = 'テキストファイルが空です';
+          return;
+        }
+        if (!referenceContextTitleInput.value.trim()) {
+          referenceContextTitleInput.value = file.name.replace(/\.[^.]+$/, '');
+        }
+        referenceContextSourceInput.value = text;
+        collectReferenceContextItem();
+        appStatus.textContent = `TXTを読み込みました: ${file.name}`;
+        render();
+      } catch (err) {
+        console.error(err);
+        appStatus.textContent = `TXT読込エラー: ${err.message}`;
+        render();
+      }
+    });
+
+    referenceContextSaveBtn.addEventListener('click', () => {
+      saveReferenceContext().catch((err) => {
+        console.error(err);
+        appStatus.textContent = `参照資料保存エラー: ${err.message}`;
+        render();
+      });
+    });
+
+    referenceContextExtractBtn.addEventListener('click', () => {
+      extractReferenceContext().catch((err) => {
+        console.error(err);
+        appStatus.textContent = `専門語抽出エラー: ${err.message}`;
+        render();
+      });
+    });
+
+    referenceContextApplyDictionaryBtn.addEventListener('click', () => {
+      applyReferenceContextToDictionary().catch((err) => {
+        console.error(err);
+        appStatus.textContent = `辞書反映エラー: ${err.message}`;
+        render();
+      });
+    });
+
+    dictionaryAddBtn.addEventListener('click', () => {
+      collectDictionaryItems();
+      dictionaryItems.push({ canonical: '', variants: [], note: '' });
+      renderDictionaryTable(true);
+    });
+
+    dictionarySaveBtn.addEventListener('click', () => {
+      saveDictionary().catch((err) => {
+        console.error(err);
+        appStatus.textContent = `辞書保存エラー: ${err.message}`;
+        render();
+      });
+    });
+
+    dictionaryApplyBtn.addEventListener('click', () => {
+      applyDictionaryToTranscript().catch((err) => {
+        console.error(err);
+        appStatus.textContent = `辞書適用エラー: ${err.message}`;
+        render();
+      });
+    });
+
+    archiveNameInput.addEventListener('input', (event) => {
+      archiveName = event.target.value.trim();
+      scheduleArchiveSave();
+    });
+
+    archiveSaveBtn.addEventListener('click', () => {
+      archiveName = archiveNameInput.value.trim();
+      saveArchive({ showStatus: true, immediate: true })
+        .then(() => loadArchives())
+        .catch((err) => {
+          console.error(err);
+          appStatus.textContent = `履歴保存エラー: ${err.message}`;
+          render();
+        });
+    });
+
+    apiKeysCloseBtn.addEventListener('click', () => {
+      apiKeysPanelOpen = false;
+      render();
+    });
+
+    apiKeysSaveBtn.addEventListener('click', () => {
+      apiKeys = {
+        openai: openaiKeyInput.value.trim(),
+        gemini: geminiKeyInput.value.trim(),
+        claude: claudeKeyInput.value.trim()
+      };
+      saveApiKeys();
+      appStatus.textContent = 'APIキーを保存しました';
+      refreshHealthStatus();
+      render();
+    });
+
+    apiKeysDeleteBtn.addEventListener('click', () => {
+      if (!confirm('保存済みAPIキーを削除します。よろしいですか？')) return;
+      deleteApiKeys();
+      appStatus.textContent = 'APIキーを削除しました';
+      refreshHealthStatus();
+      render();
+    });
+
+    costRefreshBtn.addEventListener('click', () => {
+      refreshPricingTable(true);
+    });
+
+    costCloseBtn.addEventListener('click', () => {
+      costPanelOpen = false;
+      render();
+    });
+
+    function buildExportText() {
+      const parts = [];
+      if (transcript) parts.push(`文字\n${transcript}`);
+      if (translationPairs.length) {
+        const bilingual = translationPairs
+          .map((pair, index) => [
+            `[${index + 1}] 原文(EN)`,
+            pair.original || '',
+            `日本語`,
+            pair.translated || ''
+          ].join('\n'))
+          .join('\n\n');
+        parts.push(`対訳\n${bilingual}`);
+      } else if (transcriptEnglish) {
+        parts.push(`原文(EN)\n${transcriptEnglish}`);
+      }
+      if (summary) parts.push(`要約\n${summary}`);
+      if (keypoints) parts.push(`重要\n${keypoints}`);
+      return parts.join('\n\n').trim();
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      const text = buildExportText();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        appStatus.textContent = 'コピーしました';
+      } catch (err) {
+        console.error(err);
+        appStatus.textContent = 'コピーに失敗しました';
+        alert('ブラウザの権限によりコピーできませんでした。');
+      }
+      render();
+    });
+
+    saveBtn.addEventListener('click', () => {
+      const text = buildExportText();
+      if (!text) return;
+      const now = new Date();
+      const stamp = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0'),
+        String(now.getHours()).padStart(2, '0'),
+        String(now.getMinutes()).padStart(2, '0')
+      ].join('');
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `seminotes-${stamp}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      appStatus.textContent = '保存しました';
+      render();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      const ok = confirm('現在の内容を消します。よろしいですか？');
+      if (!ok) return;
+
+      contentToken += 1;
+      recordingQueue = [];
+      summarizedTextLength = 0;
+
+      if (isRecording) {
+        stopRecording();
+      }
+
+      backupCurrentContent();
+      transcript = '';
+      transcriptEnglish = '';
+      translationPairs = [];
+      pendingTranslationOriginal = '';
+      summary = '';
+      keypoints = '';
+      logSnapshot('clear');
+      appStatus.textContent = 'クリアしました';
+      render();
+    });
+
+    document.getElementById('restoreBtn').addEventListener('click', () => {
+      const raw = localStorage.getItem('semiNotesBackup');
+      if (!raw) {
+        alert('前回内容はありません。');
+        return;
+      }
+
+      try {
+        const data = JSON.parse(raw);
+        transcript = data.transcript || '';
+        transcriptEnglish = data.transcriptEnglish || '';
+        translationPairs = Array.isArray(data.translationPairs) ? data.translationPairs : [];
+        if (!translationPairs.length && transcriptEnglish && transcript) {
+          translationPairs = [{ original: transcriptEnglish, translated: transcript }];
+        }
+        summary = data.summary || '';
+        keypoints = data.keypoints || '';
+        summarizedTextLength = transcript.length;
+        logSnapshot('restore');
+        appStatus.textContent = '前回内容を復元しました';
+        render();
+      } catch (e) {
+        console.error(e);
+        alert('前回内容の復元に失敗しました。');
+      }
+    });
+
+    layoutBtn.addEventListener('click', () => {
+      const currentIndex = PANEL_PRESETS.findIndex((preset) => samePanels(selectedPanels, preset.panels));
+      const nextPreset = PANEL_PRESETS[(currentIndex + 1) % PANEL_PRESETS.length];
+      setSelectedPanels(nextPreset.panels, 'custom');
+      render();
+    });
+
+    modeTranscriptBtn.addEventListener('click', () => {
+      toggleSelectedPanel('transcript');
+      render();
+    });
+
+    modeSummaryBtn.addEventListener('click', () => {
+      toggleSelectedPanel('summary');
+      render();
+    });
+
+    resummarizeBtn.addEventListener('click', resummarizeAll);
+    rekeypointsBtn.addEventListener('click', regenerateKeypoints);
+
+    modeKeyBtn.addEventListener('click', () => {
+      toggleSelectedPanel('key');
+      render();
+    });
+
+    settingsBtn.addEventListener('click', () => {
+      settingsOpen = !settingsOpen;
+      render();
+    });
+
+    translateBtn.addEventListener('click', () => {
+      translateMode = !translateMode;
+      appStatus.textContent = translateMode
+        ? '翻訳モード: 英語音声を日本語に訳して扱います'
+        : '日本語のまま扱います';
+      render();
+    });
+
+    themeToggle.addEventListener('change', (e) => {
+      isDark = e.target.checked;
+      render();
+    });
+
+    fontFamilySelect.addEventListener('change', (e) => {
+      fontFamily = e.target.value;
+      render();
+    });
+
+    document.getElementById('fontDownBtn').addEventListener('click', () => {
+      fontSize = Math.max(12, fontSize - 1);
+      render();
+    });
+
+    document.getElementById('fontUpBtn').addEventListener('click', () => {
+      fontSize = Math.min(28, fontSize + 1);
+      render();
+    });
+
+    window.addEventListener('pagehide', () => {
+      backupCurrentContent();
+    });
+
+    window.addEventListener('offline', () => {
+      appStatus.textContent = 'ネットワークがオフラインになりました。録音やAPI処理が止まる可能性があります。';
+      if (operationMode === 'liveChunk' && isRecording) {
+        markRealtimeInterrupted('ネットワークがオフラインになったため、Realtime録音を中断しました。接続後に開始で再接続してください。');
+      }
+      render();
+    });
+
+    window.addEventListener('online', () => {
+      appStatus.textContent = 'ネットワークがオンラインに戻りました。必要なら開始で再接続してください。';
+      render();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        backupCurrentContent();
+        if (operationMode === 'liveChunk' && isRecording) {
+          markRealtimeInterrupted('画面切替でマイクが中断されました。戻ったら開始で再接続してください。');
+        }
+      } else if (realtimeInterrupted) {
+        appStatus.textContent = '録音は中断中です。開始で再接続してください。';
+        render();
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      if (realtimeInterrupted) {
+        cleanupRealtimeHandles();
+        appStatus.textContent = '録音は中断中です。開始で再接続してください。';
+        render();
+      }
+    });
+
+    async function refreshHealthStatus() {
+      try {
+        const health = await apiFetch('/health', { method: 'GET' }, { retryDelays: [] });
+        const keys = [
+          `OpenAI:${health.openai_key_configured ? 'OK' : '未設定'}`,
+          `Gemini:${health.google_key_configured ? 'OK' : '未設定'}`,
+          `Claude:${health.anthropic_key_configured ? 'OK' : '未設定'}`
+        ].join(' / ');
+        appStatus.textContent = `待機中 / ${keys}`;
+      } catch (err) {
+        console.warn('health failed', err);
+        appStatus.textContent = '待機中 / サーバー状態を取得できません';
+      }
+    }
+
+    loadUiState();
+    loadApiKeys();
+    render();
+    loadPendingCount();
+    refreshHealthStatus();
+    fetchPricing({ showStatus: false });
+  </script>
+</body>
+</html>

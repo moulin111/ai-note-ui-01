@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Build outputs
+build/
+dist/
+
+# Binaries and generated media
+*.exe
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+
+# Logs and local secrets
+*.log
+.env
+
+# Runtime data
+logs/
+uploads/
+seminotes_uploads/
+seminotes_pending_chunks/
+
+# Machine-local Claude Code settings
+.claude/settings.local.json

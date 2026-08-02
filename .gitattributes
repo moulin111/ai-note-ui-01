@@ -1,0 +1,23 @@
+* text=auto
+
+# Binary assets
+*.exe binary
+*.dll binary
+*.pyd binary
+*.pyc binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.wav binary
+*.mp3 binary
+*.m4a binary
+*.aac binary
+*.flac binary
+*.ogg binary
+*.zip binary
+*.pptm binary
+*.pptx binary
+*.xlsm binary
+*.xlsx binary
